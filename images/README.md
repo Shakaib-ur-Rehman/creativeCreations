@@ -1,7 +1,7 @@
 # Product photos
 
 1. Put your product photos in this folder (JPG, PNG or WebP; square photos look best, about 1200×1200).
-2. Open `app.js` and list them under `PHOTOS` by product id, for example:
+2. Open `store.js`, find the product in `PRODUCTS`, and list the file names in its `photos` array, for example:
 
 ```js
 const PHOTOS = {
