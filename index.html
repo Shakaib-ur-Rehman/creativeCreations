@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creative Creations — Personalised Jewellery & Nikah Keepsakes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Great+Vibes&family=Jost:wght@300;400;500;600&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Announcement bar -->
+<div class="announce">
+  <div class="announce-track">
+    <span>✦ Delivery all over Pakistan</span>
+    <span>✦ Handmade with real flowers &amp; resin</span>
+    <span>✦ Custom orders welcome</span>
+    <span>✦ Order on WhatsApp: 0326 4029551</span>
+  </div>
+</div>
+
+<!-- Header -->
+<header class="header" id="top">
+  <button class="icon-btn menu-btn" aria-label="Menu" onclick="toggleMenu()">☰</button>
+  <a href="#top" class="logo">
+    <span class="logo-mark">CC</span>
+    <span class="logo-text">Creative <em>Creations</em></span>
+  </a>
+  <nav class="nav" id="nav">
+    <a href="#shop" data-filter="all">Shop All</a>
+    <a href="#shop" data-filter="jewellery">Resin Jewellery</a>
+    <a href="#shop" data-filter="decor">Resin Décor</a>
+    <a href="#shop" data-filter="gifts">Bouquets &amp; Hampers</a>
+    <a href="#shop" data-filter="nikah">Nikah &amp; Wedding</a>
+    <a href="#story">Our Story</a>
+  </nav>
+  <div class="header-actions">
+    <button class="lang-btn" id="langBtn" onclick="toggleLang()" aria-label="Switch language">اردو</button>
+    <button class="icon-btn" aria-label="Search" onclick="document.getElementById('searchInput').focus(); location.hash='shop'">⌕</button>
+    <button class="icon-btn cart-btn" aria-label="Cart" onclick="openCart()">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+</header>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-pattern"></div>
+  <div class="hero-content">
+    <p class="eyebrow">Handmade · Real Flowers · Personalised</p>
+    <h1>Real flowers,<br><em>preserved forever.</em></h1>
+    <p class="hero-sub">Resin jewellery and keepsakes made with real flowers, chocolate bouquets, surprise boxes and personalised Nikah certificates, handmade to order and delivered all over Pakistan.</p>
+    <div class="hero-ctas">
+      <a href="#shop" class="btn btn-gold">Shop the Collection</a>
+      <a href="#shop" class="btn btn-ghost" data-filter="nikah">Preserve Your Wedding Flowers</a>
+    </div>
+    <div class="hero-stats">
+      <div><strong>100%</strong><span>Handmade</span></div>
+      <div><strong>Real</strong><span>Preserved flowers</span></div>
+      <div><strong>All Pakistan</strong><span>Delivery</span></div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-card hero-card-1 hero-photo">
+      <img src="images/heart-flower-pendant.jpg" alt="Heart pendant with preserved red petals">
+      <p>Preserved Flower Heart Pendant</p>
+    </div>
+    <div class="hero-card hero-card-2">
+      <div class="mini-cert">
+        <div class="arabic">بِسْمِ ٱللَّٰهِ</div>
+        <div class="mini-title">Nikah Nama</div>
+        <div class="mini-names">Ahmed <span>&amp;</span> Fatima</div>
+        <div class="mini-date">12 · 04 · 2026</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Trust strip -->
+<section class="trust">
+  <div><span class="trust-ico">✎</span><b>Made to Order</b><small>Names, dates &amp; your colours</small></div>
+  <div><span class="trust-ico">❀</span><b>Real Flowers</b><small>Preserved in resin</small></div>
+  <div><span class="trust-ico">❖</span><b>Design Confirmed First</b><small>We check details on WhatsApp</small></div>
+  <div><span class="trust-ico">➜</span><b>Pakistan-wide Delivery</b><small>To your doorstep</small></div>
+</section>
+
+<!-- Categories -->
+<section class="section categories">
+  <div class="section-head">
+    <p class="eyebrow">Shop by Category</p>
+    <h2>Something for every <em>beautiful moment</em></h2>
+  </div>
+  <div class="cat-grid">
+    <a href="#shop" class="cat" data-filter="jewellery">
+      <div class="cat-art"><img class="p-photo" src="images/flower-resin-earrings.jpg" alt="Resin earrings with real flowers"></div>
+      <h3>Resin Jewellery</h3><span>Pendants · Earrings · Jhumkas</span>
+    </a>
+    <a href="#shop" class="cat" data-filter="decor">
+      <div class="cat-art"><img class="p-photo" src="images/resin-cake-stand.jpg" alt="Red and gold resin cake stand"></div>
+      <h3>Resin Décor</h3><span>Trays · Cake stands · Keychains</span>
+    </a>
+    <a href="#shop" class="cat" data-filter="gifts">
+      <div class="cat-art"><img class="p-photo" src="images/chocolate-flower-box.jpg" alt="Chocolate and flower bouquet box"></div>
+      <h3>Bouquets &amp; Hampers</h3><span>Chocolates · Roses · Surprise boxes</span>
+    </a>
+    <a href="#shop" class="cat" data-filter="nikah">
+      <div class="cat-art cat-nikah"><span class="arabic big">نِكَاح</span></div>
+      <h3>Nikah &amp; Wedding</h3><span>Certificates · Ring plates · Flower keepsakes</span>
+    </a>
+  </div>
+</section>
+
+<!-- Shop -->
+<section class="section shop" id="shop">
+  <div class="section-head">
+    <p class="eyebrow">Our Collection</p>
+    <h2>Handmade, <em>made to order</em></h2>
+  </div>
+  <div class="shop-bar">
+    <div class="filters" id="filters">
+      <button class="chip active" data-filter="all">All</button>
+      <button class="chip" data-filter="jewellery">Resin Jewellery</button>
+      <button class="chip" data-filter="decor">Resin Décor</button>
+      <button class="chip" data-filter="gifts">Bouquets &amp; Hampers</button>
+      <button class="chip" data-filter="nikah">Nikah &amp; Wedding</button>
+    </div>
+    <div class="shop-tools">
+      <input type="search" id="searchInput" placeholder="Search products…">
+      <select id="sortSelect">
+        <option value="featured">Featured</option>
+        <option value="low">Price: Low to High</option>
+        <option value="high">Price: High to Low</option>
+      </select>
+    </div>
+  </div>
+  <div class="product-grid" id="productGrid"></div>
+</section>
+
+<!-- How it works -->
+<section class="section how" id="how">
+  <div class="section-head">
+    <p class="eyebrow">How It Works</p>
+    <h2>Your order in <em>three simple steps</em></h2>
+  </div>
+  <div class="steps">
+    <div class="step"><span>01</span><h3>Personalise</h3><p>Choose a product and add names, colours, flowers and your message.</p></div>
+    <div class="step"><span>02</span><h3>Confirm</h3><p>Send your order on WhatsApp. We confirm every detail with you before we start making it.</p></div>
+    <div class="step"><span>03</span><h3>Receive</h3><p>Your piece is handmade with care and delivered to your door, anywhere in Pakistan.</p></div>
+  </div>
+</section>
+
+<!-- Story -->
+<section class="story" id="story">
+  <div class="story-art">
+    <div class="arch arch-photo">
+      <img src="images/rose-resin-tray.jpg" alt="Oval resin tray with a preserved rose">
+    </div>
+  </div>
+  <div class="story-text">
+    <p class="eyebrow">Our Story</p>
+    <h2>Every piece tells <em>a story</em></h2>
+    <p>Welcome to the Creative Creations world. We turn real flowers, resin and chocolates into gifts people remember: pendants with preserved petals, rose trays, cake stands, bouquets and surprise boxes, each one handmade to order.</p>
+    <p>Have flowers from your nikah, barat or a special day? Send them to us and we'll preserve them in resin, a keepsake to hold on to for life.</p>
+    <a href="#shop" class="btn btn-dark">Start Personalising</a>
+  </div>
+</section>
+
+<!-- Reviews -->
+<section class="section reviews">
+  <div class="section-head">
+    <p class="eyebrow">Customer Love</p>
+    <h2>Words from our <em>customers</em></h2>
+  </div>
+  <div class="review-grid">
+    <div class="review"><div class="stars">★★★★★</div><p>“The resin tray with my nikah roses is the most special thing in our home. Every petal is still perfect.”</p><b>— Sana, Lahore</b></div>
+    <div class="review"><div class="stars">★★★★★</div><p>“Ordered a chocolate bouquet for my best friend's birthday. Beautifully packed and delivered on time!”</p><b>— Hira, Karachi</b></div>
+    <div class="review"><div class="stars">★★★★★</div><p>“The flower earrings are even prettier in person. I get compliments every time I wear them.”</p><b>— Maryam, Islamabad</b></div>
+  </div>
+  <p class="sample-note">Sample reviews for preview. Replace them with your real customer reviews before launch.</p>
+</section>
+
+<!-- Instagram / contact band -->
+<section class="newsletter">
+  <h2>See our latest <em>creations</em></h2>
+  <p>New pieces every week on Instagram. Message us on WhatsApp for custom orders.</p>
+  <div class="band-ctas">
+    <a class="btn btn-gold" href="https://www.instagram.com/by_creative_creations/" target="_blank" rel="noopener">Instagram @by_creative_creations</a>
+    <a class="btn btn-ghost wa-link" href="https://wa.me/923264029551" target="_blank" rel="noopener">WhatsApp 0326 4029551</a>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-grid">
+    <div>
+      <a href="#top" class="logo light"><span class="logo-mark">CC</span><span class="logo-text">Creative <em>Creations</em></span></a>
+      <p>Resin jewellery, preserved-flower keepsakes, chocolate bouquets and Nikah certificates, handmade to order.</p>
+    </div>
+    <div><h4>Shop</h4><a href="#shop" data-filter="jewellery">Resin Jewellery</a><a href="#shop" data-filter="decor">Resin Décor</a><a href="#shop" data-filter="gifts">Bouquets &amp; Hampers</a><a href="#shop" data-filter="nikah">Nikah &amp; Wedding</a></div>
+    <div><h4>Help</h4><a href="#how">How to Order</a><a href="https://wa.me/923264029551" target="_blank" rel="noopener">Custom Orders</a><a href="#how">Delivery all over Pakistan</a></div>
+    <div><h4>Contact</h4><a href="https://wa.me/923264029551" target="_blank" rel="noopener">WhatsApp: 0326 4029551</a><a href="https://www.instagram.com/by_creative_creations/" target="_blank" rel="noopener">Instagram: @by_creative_creations</a></div>
+  </div>
+  <p class="copyright">© 2026 Creative Creations. All rights reserved.</p>
+</footer>
+
+<!-- Product personalisation modal -->
+<div class="overlay" id="overlay" onclick="closeAll()"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <button class="close" onclick="closeAll()">×</button>
+  <div class="modal-grid">
+    <div class="preview-pane">
+      <div class="preview" id="preview"></div>
+      <div class="thumbs" id="thumbs"></div>
+      <p class="preview-note" id="previewNote"></p>
+    </div>
+    <div class="config-pane">
+      <p class="eyebrow" id="mCat"></p>
+      <h2 id="mTitle"></h2>
+      <div class="m-rating" id="mRating"></div>
+      <div class="m-price" id="mPrice"></div>
+      <p class="m-desc" id="mDesc"></p>
+      <form id="configForm"></form>
+      <div class="delivery" id="delivery"></div>
+      <div class="qty-row">
+        <div class="qty"><button type="button" onclick="changeQty(-1)">−</button><span id="qty">1</span><button type="button" onclick="changeQty(1)">+</button></div>
+        <button class="btn btn-gold full" onclick="addToCart()">Add to Bag</button>
+      </div>
+      <label class="giftwrap"><input type="checkbox" id="giftwrap"> Add a handwritten gift note (free)</label>
+    </div>
+  </div>
+</div>
+
+<!-- Cart drawer -->
+<aside class="drawer" id="drawer">
+  <div class="drawer-head"><h3>Your Bag</h3><button class="close" onclick="closeAll()">×</button></div>
+  <div class="ship-bar"><p id="shipMsg"></p><div class="bar"><div id="shipFill"></div></div></div>
+  <div class="drawer-items" id="drawerItems"></div>
+  <div class="checkout" id="checkoutView" hidden></div>
+  <div class="drawer-foot" id="drawerFoot">
+    <div class="subtotal"><span>Subtotal</span><b id="subtotal">Rs 0</b></div>
+    <button class="btn btn-gold full" onclick="checkout()">Checkout</button>
+    <p class="small">Cash on delivery · Bank transfer · Cards</p>
+  </div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

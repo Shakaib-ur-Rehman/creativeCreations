@@ -1,0 +1,9 @@
+{
+  "name": "creative-creations",
+  "version": "1.0.0",
+  "description": "Personalised jewellery & Nikah keepsakes store",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  }
+}
