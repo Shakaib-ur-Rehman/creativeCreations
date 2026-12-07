@@ -1,9 +1,19 @@
 {
   "name": "creative-creations",
   "version": "1.0.0",
-  "description": "Personalised jewellery & Nikah keepsakes store",
+  "description": "Creative Creations shop with admin panel",
   "private": true,
   "scripts": {
     "start": "node server.js"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.9.0"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "overrides": {
+    "zod": "^4.6.6"
   }
 }

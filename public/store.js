@@ -1,120 +1,5 @@
 /* ============ Creative Creations: store logic ============ */
 
-/* ---------- SHOP SETTINGS: edit these ---------- */
-// Your WhatsApp number in international format, digits only. Orders are sent here.
-const WHATSAPP_NUMBER = "923264029551";
-const FREE_SHIP = 5000;      // free delivery above this amount
-const DELIVERY_FEE = 250;    // delivery charge below it
-// Products with type "photo" are drawn with an icon (icon: "...") instead of a picture.
-// NOTE: prices below are placeholders. Update them to your real prices.
-/* ----------------------------------------------- */
-
-const fmt = n => "Rs " + n.toLocaleString("en-PK");
-
-const METALS = {
-  gold:   { label: "Gold tone",   grad: "linear-gradient(100deg,#a87a2c,#f6dc94 45%,#b98d3d 70%,#f1d99a)", stroke: "#c9a24d", bg: "art-blush", add: 0 },
-  rose:   { label: "Rose gold tone",  grad: "linear-gradient(100deg,#b0705a,#f4c6b0 45%,#c0806a 70%,#f0c0aa)", stroke: "#cf9580", bg: "art-blush", add: 0 },
-  silver: { label: "Silver tone", grad: "linear-gradient(100deg,#80858a,#f2f4f5 45%,#9a9fa4 70%,#e8eaec)", stroke: "#a9adb2", bg: "art-silver", add: 0 },
-};
-const FONTS = {
-  script:  { label: "Script",  css: "'Great Vibes', cursive" },
-  classic: { label: "Classic", css: "'Cormorant Garamond', serif", weight: 700 },
-  modern:  { label: "Modern",  css: "'Jost', sans-serif", weight: 500 },
-  arabic:  { label: "Arabic",  css: "'Amiri', serif", weight: 700 },
-};
-const CERT_THEMES = {
-  emerald: { label: "Emerald & Gold", bg: "#0f3d33", paper: "#fbf7ef", ink: "#0f3d33", accent: "#b98d3d" },
-  ivory:   { label: "Ivory & Gold",   bg: "#f4ecdd", paper: "#fffdf7", ink: "#5b4520", accent: "#b98d3d" },
-  blush:   { label: "Blush Floral",   bg: "#f3e1dc", paper: "#fff8f5", ink: "#7a3e4a", accent: "#c98a8a" },
-  royal:   { label: "Royal Navy",     bg: "#14213d", paper: "#fbf7ef", ink: "#14213d", accent: "#c9a24d" },
-};
-
-const FLOWERS = [["red", "Red rose petals"], ["pink", "Pink petals"], ["white", "White baby's breath"], ["own", "My own flowers", 500]];
-
-const PRODUCTS = [
-  /* --- Resin jewellery --- */
-  { id: 1, type: "photo", cat: "jewellery", name: "Preserved Flower Heart Pendant", price: 1800, badge: "Bestseller", icon: "💖",
-    desc: "A heart-shaped resin pendant filled with real pressed petals, on a fine chain. Every piece is unique.",
-    fields: [{ k: "flowers", label: "Flowers", kind: "opts", choices: FLOWERS }, { k: "chain", label: "Chain", kind: "opts", choices: [["gold", "Gold tone"], ["silver", "Silver tone"]] },
-      { k: "initial", label: "Initial inside", kind: "text", max: 2, hint: "Optional" }], def: { flowers: "red", chain: "gold" } },
-  { id: 2, type: "photo", cat: "jewellery", name: "Real Flower Resin Earrings", price: 1500, badge: "New", icon: "🌸",
-    desc: "Statement earrings with real daisies set in resin, framed in an oxidised antique finish.",
-    fields: [{ k: "flowers", label: "Flower colour", kind: "opts", choices: [["pink", "Pink"], ["blue", "Blue"], ["yellow", "Yellow"], ["mix", "Assorted"]] },
-      { k: "frame", label: "Frame", kind: "opts", choices: [["oxidised", "Oxidised silver"], ["gold", "Gold tone"]] }], def: { flowers: "pink", frame: "oxidised" } },
-  { id: 3, type: "photo", cat: "jewellery", name: "Bridal Flower Jhumka Set", price: 3500, badge: "Bridal", icon: "🌺",
-    desc: "Gold-tone jhumkas with pearls and preserved flowers. Use your own wedding flowers for a keepsake you can wear.",
-    fields: [{ k: "flowers", label: "Flowers", kind: "opts", choices: [["red", "Red & white roses"], ["pink", "Pink roses"], ["own", "My wedding flowers", 500]] },
-      { k: "name", label: "Name inside", kind: "text", max: 12, hint: "Optional" }], def: { flowers: "red" } },
-  { id: 4, type: "necklace", cat: "jewellery", name: "Signature Name Necklace", price: 2500,
-    desc: "Your name, or the name of someone you love, cut in a flowing script on a delicate chain.", def: { text: "Ayesha", metal: "gold", font: "script" } },
-
-  /* --- Resin décor --- */
-  { id: 5, type: "photo", cat: "decor", name: "Preserved Rose Resin Tray", price: 2800, badge: "Bestseller", icon: "🌹",
-    desc: "An oval resin tray with a real preserved rose and gold flakes. Lovely for jewellery, keys or a vanity.",
-    fields: [{ k: "size", label: "Size", kind: "opts", choices: [["S", "Small oval"], ["L", "Large oval", 1200]] }, { k: "flowers", label: "Flowers", kind: "opts", choices: FLOWERS },
-      { k: "name", label: "Name in gold", kind: "text", max: 16, hint: "Optional" }], def: { size: "S", flowers: "red" } },
-  { id: 6, type: "photo", cat: "decor", name: "Rose Resin Paperweight", price: 1500, icon: "🌷",
-    desc: "A round resin paperweight with a preserved rose and gold leaf. A thoughtful desk gift.",
-    fields: [{ k: "flowers", label: "Flowers", kind: "opts", choices: FLOWERS }, { k: "name", label: "Name or date", kind: "text", max: 16, hint: "Optional" }], def: { flowers: "red" } },
-  { id: 7, type: "photo", cat: "decor", name: "Three-Tier Resin Cake Stand", price: 6500, icon: "🎂",
-    desc: "A three-tier resin stand with gold flakes and gilded edges, made for dessert tables, weddings and Eid.",
-    fields: [{ k: "colour", label: "Colour", kind: "opts", choices: [["red", "Red & gold"], ["emerald", "Emerald & gold"], ["white", "White & gold"], ["pink", "Pink & gold"]] }], def: { colour: "red" } },
-  { id: 8, type: "photo", cat: "decor", name: "Resin Name Keychain", price: 800, icon: "🔑",
-    desc: "Your initial or name cast in resin with gold flakes. A small gift with a personal touch.",
-    fields: [{ k: "name", label: "Name / initials", kind: "text", max: 10 }, { k: "colour", label: "Colour", kind: "opts", choices: [["clear", "Clear & gold"], ["pink", "Pink"], ["blue", "Blue"], ["purple", "Purple"]] }],
-    def: { name: "", colour: "clear" } },
-  { id: 9, type: "wall", cat: "decor", name: "Mashallah Resin Name Plaque", price: 3900, badge: "New",
-    desc: "A resin plaque for your entrance, with your family name under Mashallah calligraphy.", def: { text: "Bait-ul-Sheikh", theme: "emerald", arabic: "مَا شَاءَ ٱللَّٰهُ" } },
-
-  /* --- Bouquets & hampers --- */
-  { id: 10, type: "photo", cat: "gifts", name: "Chocolate & Flower Bouquet Box", price: 2500, badge: "Bestseller", icon: "💐",
-    desc: "A box of Dairy Milk chocolates topped with flowers and ribbon. No chocolates, no friendship!",
-    fields: [{ k: "size", label: "Size", kind: "opts", choices: [["S", "Small"], ["M", "Medium", 1000], ["L", "Large", 2000]] },
-      { k: "flowers", label: "Flower colours", kind: "opts", choices: [["purple", "Purple & white"], ["red", "Red"], ["pink", "Pink"]] },
-      { k: "msg", label: "Card message", kind: "area", hint: "Optional" }], def: { size: "S", flowers: "purple" } },
-  { id: 11, type: "photo", cat: "gifts", name: "Chocolate Candy Wrap", price: 1800, icon: "🍫",
-    desc: "Dairy Milk bars wrapped like a giant candy, with a ribbon and a photo or note inside.",
-    fields: [{ k: "size", label: "Chocolates", kind: "opts", choices: [["6", "6 bars"], ["10", "10 bars", 900]] },
-      { k: "ribbon", label: "Wrap colour", kind: "opts", choices: [["lilac", "Lilac"], ["pink", "Pink"], ["red", "Red"], ["black", "Black"]] },
-      { k: "msg", label: "Card message", kind: "area", hint: "Optional" }], def: { size: "6", ribbon: "lilac" } },
-  { id: 12, type: "photo", cat: "gifts", name: "Sorry Chocolate & Rose Bouquet", price: 3200, icon: "🌹",
-    desc: "Roses and chocolates with a \"Sorry\" box: the sweetest way to make up.",
-    fields: [{ k: "roses", label: "Roses", kind: "opts", choices: [["red", "Red"], ["pink", "Pink"], ["white", "White"]] },
-      { k: "word", label: "Word on the box", kind: "text", max: 14, hint: "e.g. Sorry, Love you" }, { k: "msg", label: "Card message", kind: "area", hint: "Optional" }],
-    def: { roses: "red", word: "SORRY" } },
-  { id: 13, type: "photo", cat: "gifts", name: "Surprise Snack Box", price: 2200, icon: "🎁",
-    desc: "A clear gift box packed with snacks, chocolates and a personal note: a fun surprise for any occasion.",
-    fields: [{ k: "size", label: "Size", kind: "opts", choices: [["M", "Medium"], ["L", "Large", 800]] },
-      { k: "name", label: "Recipient's name", kind: "text", max: 14 }, { k: "msg", label: "Card message", kind: "area", hint: "Optional" }], def: { size: "M", name: "" } },
-  { id: 14, type: "gift", cat: "gifts", name: "Eid Gift Hamper", price: 4500,
-    desc: "A personalised Eid hamper with chocolates, treats and a name keepsake, wrapped and ready to give.", def: { text: "Ibrahim", metal: "gold" } },
-
-  /* --- Nikah & wedding --- */
-  { id: 15, type: "photo", cat: "nikah", name: "Wedding Flower Preservation", price: 3000, badge: "Keepsake", icon: "🌼",
-    desc: "Send us the flowers from your nikah, barat or bridal bouquet and we'll preserve them in resin forever.",
-    fields: [{ k: "keepsake", label: "Keepsake", kind: "opts", choices: [["weight", "Round paperweight"], ["tray", "Oval tray", 1300], ["plaque", "Name plaque", 2000]] },
-      { k: "name", label: "Names & date", kind: "text", max: 30, hint: "Optional" }, { k: "notes", label: "About your flowers", kind: "area", hint: "We'll arrange pickup or courier on WhatsApp" }],
-    def: { keepsake: "weight" } },
-  { id: 16, type: "ringplate", cat: "nikah", name: "Nikah Ring Plate", price: 2500, badge: "New",
-    desc: "A resin ring platter for your nikah or engagement, with your names and date in gold.", def: { a: "Ahmed", b: "Fatima", date: "2026-04-12", theme: "white" } },
-  { id: 17, type: "cert", cat: "nikah", name: "Luxury Framed Nikah Certificate", price: 6500, badge: "Bestseller",
-    desc: "A printed Nikah certificate on textured paper in a gold frame: a keepsake of your marriage.", def: { groom: "Ahmed Raza", bride: "Fatima Khan", date: "2026-04-12", theme: "emerald", format: "Framed A3" } },
-  { id: 18, type: "cert", cat: "nikah", name: "Floral Nikah Nama Keepsake", price: 4200,
-    desc: "A softer blush design with floral borders. Choose framed, unframed or a printable digital file.", def: { groom: "Hamza Ali", bride: "Zainab Noor", date: "2026-02-20", theme: "blush", format: "Unframed A3" } },
-  { id: 19, type: "cert", cat: "nikah", name: "Digital Nikah Certificate", price: 1500, badge: "Instant",
-    desc: "A high-resolution PDF sent to your WhatsApp, ready to print anywhere.", def: { groom: "Bilal Ahmed", bride: "Sana Iqbal", date: "2026-06-01", theme: "royal", format: "Digital PDF" } },
-];
-const PLATES = { white: { label: "White & gold", bg: "radial-gradient(circle at 35% 30%,#fff,#f3ece0 60%,#e6d9c2)" },
-  pink: { label: "Pink & gold", bg: "radial-gradient(circle at 35% 30%,#fff3f3,#f4cfd2 60%,#e3a9b0)" },
-  emerald: { label: "Emerald & gold", bg: "radial-gradient(circle at 35% 30%,#2f7a68,#0f3d33 70%)" } };
-
-const UR_NAMES = {
-  1: "پھولوں والا ہارٹ پینڈنٹ", 2: "اصلی پھولوں والے ریزن جھمکے", 3: "برائیڈل پھولوں والا جھمکا سیٹ", 4: "سگنیچر نام والا ہار",
-  5: "گلاب والی ریزن ٹرے", 6: "گلاب والا ریزن پیپر ویٹ", 7: "تین منزلہ ریزن کیک اسٹینڈ", 8: "ریزن نام والی کی چین", 9: "ماشاءاللہ ریزن نیم پلیٹ",
-  10: "چاکلیٹ اور پھولوں کا باکس", 11: "چاکلیٹ کینڈی ریپ", 12: "سوری چاکلیٹ اور گلاب بکے", 13: "سرپرائز اسنیک باکس", 14: "عید گفٹ ہیمپر",
-  15: "شادی کے پھول محفوظ کروائیں", 16: "نکاح رنگ پلیٹ", 17: "لگژری فریم شدہ نکاح نامہ", 18: "پھولوں والا نکاح نامہ", 19: "ڈیجیٹل نکاح نامہ",
-};
-
 /* ---------- Storage (may be unavailable) ---------- */
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
@@ -122,8 +7,8 @@ const store = {
 };
 
 let state = { filter: "all", search: "", sort: "featured" };
-let current = null, config = {}, qty = 1;
-let cart = store.get("cc_cart2", []).filter(it => PRODUCTS.some(p => p.id === it.id));
+let current = null, config = {}, qty = 1, view = "design";
+let cart = store.get("cc_cart2", []);  // cleaned up once the catalogue has loaded
 let lang = store.get("cc_lang", "en");
 
 /* ---------- Urdu ---------- */
@@ -153,8 +38,8 @@ const UR = {
   "Family name / dedication": "خاندان کا نام / انتساب", "Background": "پس منظر", "Size": "سائز", "Recipient's name": "وصول کنندہ کا نام",
   "Metal for jewellery": "زیور کی دھات", "Gift message": "تحفے کا پیغام", "Your design": "آپ کا ڈیزائن", "Photo": "تصویر",
   "Order now, receive your <b>digital file within 48 hours</b>": "ابھی آرڈر کریں، <b>48 گھنٹوں میں ڈیجیٹل فائل</b> حاصل کریں",
-  "Order today, arrives": "آج آرڈر کریں، پہنچے گا", "Free proof on WhatsApp": "واٹس ایپ پر مفت پروف",
-  "away from": "مزید، اور", "free delivery": "مفت ڈیلیوری", "You're": "صرف", "You've unlocked": "آپ کو مل گئی",
+  "Order today, arrives": "آج آرڈر کریں، پہنچے گا", "Free proof on WhatsApp": "واٹس ایپ پر مفت پروف", "Please describe your idea first.": "پہلے اپنا آئیڈیا لکھیں۔",
+  "Delivery charges": "ڈیلیوری چارجز", "all over Pakistan": "پورے پاکستان میں",
   "Your bag is empty": "آپ کا بیگ خالی ہے", "Find something made just for you.": "اپنے لیے کچھ خاص تلاش کریں۔",
   "Remove": "ہٹائیں", "Qty": "تعداد", "Gift note": "گفٹ نوٹ", "added to your bag": "بیگ میں شامل ہو گیا",
   "Delivery details": "ڈیلیوری کی تفصیل", "Full name": "پورا نام", "Phone / WhatsApp": "فون / واٹس ایپ", "City": "شہر",
@@ -162,17 +47,31 @@ const UR = {
   "Order notes": "آرڈر کے بارے میں ہدایات", "Review order": "آرڈر دیکھیں", "← Back to bag": "→ بیگ پر واپس",
   "Confirm your order": "اپنا آرڈر کنفرم کریں", "Send order on WhatsApp": "واٹس ایپ پر آرڈر بھیجیں",
   "Copy order details": "آرڈر کی تفصیل کاپی کریں", "Copied!": "کاپی ہو گیا!", "← Edit details": "→ تفصیل تبدیل کریں",
-  "Subtotal": "ذیلی رقم", "Delivery": "ڈیلیوری", "Total": "کل رقم", "Free": "مفت",
+  "Subtotal": "ذیلی رقم", "Delivery": "ڈیلیوری", "Total": "کل رقم",
   "WhatsApp will open with your order ready to send. We'll reply with your design proof and confirmation.": "واٹس ایپ پر آپ کا آرڈر تیار ہو گا، بس بھیج دیں۔ ہم ڈیزائن پروف اور تصدیق کے ساتھ جواب دیں گے۔",
 };
 const t = s => lang === "ur" ? (UR[s] || s) : s;
-const pname = p => lang === "ur" ? p.ur : p.name;
-PRODUCTS.forEach(p => { p.ur = UR_NAMES[p.id]; });
+const pname = p => lang === "ur" ? (p.ur || p.name) : p.name;
+const pdesc = p => lang === "ur" && p.descUr ? p.descUr : p.desc;
+// Only photos uploaded from the admin panel are shown (Vercel Blob or local /uploads/).
+const safeImg = u => typeof u === "string" && (/^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\//.test(u) || /^\/uploads\/[\w.-]+$/.test(u)) ? u : null;
+const photos = p => (p.images || []).map(safeImg).filter(Boolean);
 
 // Static page text: [selector, Urdu HTML for each match in order] (null = keep English)
 const UR_STATIC = [
   [".announce-track", [`<span>✦ پورے پاکستان میں ڈیلیوری</span><span>✦ اصلی پھولوں اور ریزن سے ہاتھ سے تیار</span><span>✦ کسٹم آرڈرز قبول کیے جاتے ہیں</span><span>✦ واٹس ایپ پر آرڈر کریں: 0326 4029551</span>`]],
-  ["#nav a", ["تمام اشیاء", "ریزن جیولری", "ریزن ڈیکور", "بکے اور ہیمپرز", "نکاح اور شادی", "ہماری کہانی"]],
+  ["#nav a", ["تمام اشیاء", "ریزن جیولری", "ریزن ڈیکور", "بکے اور ہیمپرز", "نکاح اور شادی", "کسٹم آرڈر", "ہماری کہانی"]],
+  [".custom .eyebrow", ["کسٹم آرڈر · خاص آپ کے لیے"]],
+  [".custom h2", ["کوئی آئیڈیا ہے؟ <em>ہم اسے خوبصورت بنائیں گے۔</em>"]],
+  [".custom-lead", ["کوئی ایسا پرسنلائزڈ تحفہ چاہیے جو ہماری شاپ میں نہیں؟ ہمیں اپنا آئیڈیا بتائیں: نام، تاریخ، پسندیدہ پھول، رنگ یا کوئی تصویر جو آپ کو پسند ہو۔ ہم بتائیں گے کہ اسے اور خوبصورت کیسے بنایا جائے، اور بنانے سے پہلے قیمت کا اندازہ بھیجیں گے۔"]],
+  [".custom-points b", ["اپنا آئیڈیا بتائیں", "ڈیزائن کے مشورے لیں", "قیمت کا اندازہ لیں"]],
+  [".custom-points small", ["یہاں لکھیں، یا واٹس ایپ پر تصویر یا اسکرین شاٹ بھیجیں۔", "پھول، رنگ، نام اور فنشنگ کے آئیڈیاز ہماری ٹیم سے۔", "کام شروع ہونے سے پہلے قیمت معلوم ہو گی۔ آپ کی منظوری کے بغیر کچھ نہیں بنے گا۔"]],
+  [".custom-tags span", ["نام والی جیولری", "ریزن آرٹ", "نکاح کی یادگاریں", "شادی کے پھول محفوظ کروائیں", "سالگرہ سرپرائز", "شادی کی سالگرہ کے تحفے", "عید کے تحفے", "چاکلیٹ بکے", "دلہن کے تحفے", "اس کے اور اُس کے لیے تحفے"]],
+  [".custom-card h3", ["اپنا آئیڈیا بتائیں"]],
+  ["#ideaForm label.lbl", ["آپ کا نام", "موقع", "آپ کا آئیڈیا", "بجٹ <small>اختیاری</small>", "کب تک چاہیے <small>اختیاری</small>"]],
+  ["#ideaOccasion option", ["نکاح / شادی", "سالگرہ", "شادی کی سالگرہ", "عید", "منگنی / مہندی", "بس یونہی", "کچھ اور"]],
+  ["#ideaForm .btn", ["اپنا آئیڈیا واٹس ایپ پر بھیجیں"]],
+  [".custom-note", ["ہم ڈیزائن کے مشوروں اور قیمت کے اندازے کے ساتھ جواب دیں گے۔"]],
   [".hero .eyebrow", ["ہاتھ سے تیار · اصلی پھول · آپ کی پسند کے مطابق"]],
   [".hero h1", ["اصلی پھول،<br><em>ہمیشہ کے لیے محفوظ۔</em>"]],
   [".hero-sub", ["اصلی پھولوں والی ریزن جیولری اور یادگاریں، چاکلیٹ بکے، سرپرائز باکس اور خاص نکاح نامے: آرڈر پر ہاتھ سے تیار، پورے پاکستان میں ڈیلیوری۔"]],
@@ -181,6 +80,7 @@ const UR_STATIC = [
   [".hero-stats span", ["ہاتھ سے تیار", "محفوظ کیے گئے پھول", "ڈیلیوری"]],
   [".hero-card-1 p", ["ریزن میں محفوظ اصلی پھول"]],
   [".arch p", ["محبت سے ہاتھ سے تیار"]],
+  [".wa-float-label", ["واٹس ایپ سپورٹ"]],
   [".trust b", ["آرڈر پر تیار", "اصلی پھول", "پہلے ڈیزائن کی تصدیق", "پورے پاکستان میں ڈیلیوری"]],
   [".trust small", ["نام، تاریخیں اور آپ کے رنگ", "ریزن میں محفوظ", "واٹس ایپ پر تفصیل کی تصدیق", "آپ کے دروازے تک"]],
   [".categories .eyebrow", ["کیٹیگری کے لحاظ سے خریدیں"]],
@@ -221,7 +121,8 @@ const UR_STATIC = [
   [".drawer-foot .btn", ["آرڈر کریں"]],
   [".drawer-foot .small", ["کیش آن ڈیلیوری · بینک ٹرانسفر"]],
 ];
-const UR_PLACEHOLDERS = { "#searchInput": "مصنوعات تلاش کریں…" };
+const UR_PLACEHOLDERS = { "#searchInput": "مصنوعات تلاش کریں…", "#ideaName": "مثلاً عائشہ",
+  "#ideaText": "مثلاً میرے نکاح کے گلابوں والی ریزن ٹرے، ہمارے نام سنہری حروف میں اور تاریخ", "#ideaBudget": "مثلاً 3,000 روپے" };
 
 function applyLang() {
   const ur = lang === "ur";
@@ -316,20 +217,20 @@ const stars = r => "★".repeat(Math.round(r)) + "☆".repeat(5 - Math.round(r))
 /* ---------- Product grid ---------- */
 function renderGrid() {
   const q = state.search.toLowerCase();
-  let list = PRODUCTS.filter(p => (state.filter === "all" || p.cat === state.filter) &&
-    (p.name.toLowerCase().includes(q) || p.ur.includes(state.search)));
+  let list = PRODUCTS.filter(p => !p.hidden && (state.filter === "all" || p.cat === state.filter) &&
+    (p.name.toLowerCase().includes(q) || (p.ur || "").includes(state.search)));
   if (state.sort === "low") list.sort((a, b) => a.price - b.price);
   if (state.sort === "high") list.sort((a, b) => b.price - a.price);
   const grid = document.getElementById("productGrid");
   grid.innerHTML = list.length ? list.map(p => `
     <article class="product reveal" onclick="openProduct(${p.id})">
       <div class="p-img ${bgClass(p)}" style="${bgStyle(p)}">
-        ${p.badge ? `<span class="badge ${p.badge === "Sale" ? "sale" : ""}">${p.badge}</span>` : ""}
-        <div class="inner">${art(p)}</div>
+        ${p.badge ? `<span class="badge ${p.badge === "Sale" ? "sale" : ""}">${esc(p.badge)}</span>` : ""}
+        ${photos(p).length ? `<img class="p-photo" src="${esc(photos(p)[0])}" alt="${esc(pname(p))}" loading="lazy">` : `<div class="inner">${art(p)}</div>`}
         <button class="quick">${t("Personalise ✦")}</button>
       </div>
       <div class="p-info">
-        <h3>${pname(p)}</h3>
+        <h3>${esc(pname(p))}</h3>
         <div class="p-meta">
           <span class="p-price"><b>${fmt(p.price)}</b>${p.was ? `<s>${fmt(p.was)}</s>` : ""}</span>
           <span class="p-tag">${t("Handmade to order")}</span>
@@ -343,13 +244,13 @@ function renderGrid() {
 function openProduct(id) {
   current = PRODUCTS.find(p => p.id === id);
   config = { ...current.def };
-  qty = 1;
+  qty = 1; view = current.type === "photo" && photos(current).length ? 0 : "design";
   document.getElementById("qty").textContent = 1;
   document.getElementById("giftwrap").checked = false;
   document.getElementById("mCat").textContent = t(CATS[current.cat]);
   document.getElementById("mTitle").textContent = pname(current);
   document.getElementById("mRating").innerHTML = `<span>✦ ${t("Handmade to order")}</span>`;
-  document.getElementById("mDesc").textContent = current.desc;
+  document.getElementById("mDesc").textContent = pdesc(current);
   document.getElementById("previewNote").textContent = current.type === "photo"
     ? t("✦ Handmade to your choices. We confirm the design on WhatsApp.") : t("✦ Live preview: your piece is handmade to match");
   buildForm();
@@ -365,7 +266,6 @@ function addDays(n) {
   return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
 }
 
-const CATS = { jewellery: "Resin Jewellery", nikah: "Nikah & Wedding", decor: "Resin Décor", gifts: "Bouquets & Hampers" };
 function field(label, html, hint = "") { return `<div class="field"><label class="lbl">${t(label)}${hint ? `<small>${t(hint)}</small>` : ""}</label>${html}</div>`; }
 function textInput(key, max, ph = "") { return `<input type="text" maxlength="${max}" data-key="${key}" value="${esc(config[key] || "")}" placeholder="${ph}">`; }
 function opts(key, obj, swatch = false) {
@@ -434,8 +334,8 @@ function unitPrice() {
   let p = current.price;
   if (config.metal && current.type !== "ring" && current.type !== "gift") p += METALS[config.metal].add;
   if (current.type === "cert") {
-    const luxury = current.id === 17;
-    p = { "Digital PDF": luxury ? 1800 : 1500, "Unframed A3": luxury ? 4500 : 4200, "Framed A3": luxury ? 6500 : 6200 }[config.format];
+    const table = CERT_FORMAT_PRICES[current.id === 17 ? "luxury" : "standard"];
+    p += table[config.format] - table[current.def.format];
   }
   if (current.type === "wall") p += { S: 0, M: 1500, L: 3500 }[config.size];
   if (current.type === "photo") current.fields.forEach(fd => {
@@ -444,15 +344,31 @@ function unitPrice() {
   return p;
 }
 
-function updatePreview() {
-  const pv = document.getElementById("preview");
-  pv.className = "preview " + bgClass(current, config);
-  pv.style.cssText = bgStyle(current, config);
-  pv.innerHTML = art(current, config, "preview");
-  document.getElementById("thumbs").innerHTML = "";
+function updatePreview(fromInput = true) {
+  const pv = document.getElementById("preview"), pics = photos(current);
+  const isPhoto = current.type === "photo";
+  // Drawn products jump back to the live design when the customer types; photo products stay on the photo.
+  if (fromInput && !isPhoto) view = "design";
+  if (view !== "design" && !pics[view]) view = isPhoto && pics.length ? 0 : "design";
+  if (view === "design") {
+    pv.className = "preview " + bgClass(current, config);
+    pv.style.cssText = bgStyle(current, config);
+    pv.innerHTML = art(current, config, "preview");
+  } else {
+    pv.className = "preview"; pv.style.cssText = "";
+    const txt = isPhoto ? (current.fields || []).filter(fd => fd.kind === "text").map(fd => config[fd.k]).filter(Boolean).join(" · ") : "";
+    pv.innerHTML = `<img class="p-photo" src="${esc(pics[view])}" alt="${esc(pname(current))}">` + (txt ? `<div class="pv-ribbon">✦ <span></span></div>` : "");
+    if (txt) pv.querySelector(".pv-ribbon span").textContent = txt;
+  }
+  const thumb = (v, inner) => `<button type="button" class="thumb ${view === v ? "active" : ""}" onclick="showView(${JSON.stringify(v).replace(/"/g, "'")})">${inner}</button>`;
+  const picThumbs = pics.map((src, i) => thumb(i, `<img src="${esc(src)}" alt="${t("Photo")} ${i + 1}">`));
+  document.getElementById("thumbs").innerHTML = isPhoto
+    ? (pics.length > 1 ? picThumbs.join("") : "")
+    : (pics.length ? [thumb("design", `✦ ${t("Your design")}`), ...picThumbs].join("") : "");
   const price = unitPrice();
   document.getElementById("mPrice").innerHTML = fmt(price) + (current.was ? `<s>${fmt(current.was)}</s>` : "");
 }
+function showView(v) { view = v; updatePreview(false); }
 function changeQty(d) { qty = Math.max(1, Math.min(10, qty + d)); document.getElementById("qty").textContent = qty; }
 
 /* ---------- Cart ---------- */
@@ -494,14 +410,12 @@ function renderCart() {
   const total = cart.reduce((s, i) => s + i.qty * i.price, 0);
   document.getElementById("cartCount").textContent = count;
   document.getElementById("subtotal").textContent = fmt(total);
-  const left = FREE_SHIP - total;
-  document.getElementById("shipMsg").innerHTML = left > 0 ? `${t("You're")} <b>${fmt(left)}</b> ${t("away from")} <b>${t("free delivery")}</b>` : `🎉 ${t("You've unlocked")} <b>${t("free delivery")}!</b>`;
-  document.getElementById("shipFill").style.width = Math.min(100, total / FREE_SHIP * 100) + "%";
+  document.getElementById("shipMsg").innerHTML = `🚚 ${t("Delivery charges")}: <b>${fmt(DELIVERY_FEE)}</b> · ${t("all over Pakistan")}`;
   document.getElementById("drawerItems").innerHTML = cart.length ? cart.map((it, i) => {
     const p = PRODUCTS.find(x => x.id === it.id);
     return `<div class="ci">
-      <div class="ci-img ${bgClass(p, it.config)}" style="${bgStyle(p, it.config)}"><div style="transform:scale(.32);width:300%;height:300%;display:grid;place-items:center">${art(p, it.config)}</div></div>
-      <div><h4>${pname(p)}</h4><p>${esc(summary(p, it.config))}${it.gift ? " · " + t("Gift note") : ""}</p><p>${t("Qty")} ${it.qty}</p></div>
+      <div class="ci-img ${bgClass(p, it.config)}" style="${bgStyle(p, it.config)}">${photos(p).length ? `<img class="p-photo" src="${esc(photos(p)[0])}" alt="">` : `<div style="transform:scale(.32);width:300%;height:300%;display:grid;place-items:center">${art(p, it.config)}</div>`}</div>
+      <div><h4>${esc(pname(p))}</h4><p>${esc(summary(p, it.config))}${it.gift ? " · " + t("Gift note") : ""}</p><p>${t("Qty")} ${it.qty}</p></div>
       <div class="ci-right"><b>${fmt(it.price * it.qty)}</b><br><button onclick="removeItem(${i})">${t("Remove")}</button></div></div>`;
   }).join("") : `<div class="empty-bag"><div>${t("Your bag is empty")}</div><p>${t("Find something made just for you.")}</p></div>`;
 }
@@ -509,7 +423,7 @@ function renderCart() {
 let orderText = "";
 function totals() {
   const sub = cart.reduce((s, i) => s + i.qty * i.price, 0);
-  const ship = sub >= FREE_SHIP ? 0 : DELIVERY_FEE;
+  const ship = cart.length ? DELIVERY_FEE : 0;
   return { sub, ship, total: sub + ship };
 }
 function setCheckoutMode(on) {
@@ -538,7 +452,7 @@ function checkout() {
         <textarea id="co-notes" name="notes" rows="2"></textarea></div>
       <div class="co-sum">
         <div><span>${t("Subtotal")}</span><b>${fmt(sub)}</b></div>
-        <div><span>${t("Delivery")}</span><b>${ship ? fmt(ship) : t("Free")}</b></div>
+        <div><span>${t("Delivery")}</span><b>${fmt(ship)}</b></div>
         <div class="tot"><span>${t("Total")}</span><b>${fmt(total)}</b></div>
       </div>
       <button class="btn btn-gold full">${t("Review order")}</button>
@@ -566,7 +480,7 @@ function reviewOrder(d) {
       return [`${i + 1}. ${p.name} x${it.qty}: ${fmt(it.price * it.qty)}`, `   ${summary(p, it.config)}`,
         ...extra(it.config).map(x => "   " + x), ...(it.gift ? ["   + Handwritten gift note"] : [])];
     }), "",
-    `Subtotal: ${fmt(sub)}`, `Delivery: ${ship ? fmt(ship) : "Free"}`, `Total: ${fmt(total)}`, "",
+    `Subtotal: ${fmt(sub)}`, `Delivery: ${fmt(ship)}`, `Total: ${fmt(total)}`, "",
     `Name: ${d.name}`, `Phone: ${d.phone}`, `City: ${d.city}`, `Address: ${d.address}`, `Payment: ${d.payment}`,
     ...(d.notes ? [`Notes: ${d.notes}`] : []),
   ];
@@ -593,6 +507,20 @@ function show(id) { document.getElementById(id).classList.add("show"); }
 function openCart() { renderCart(); setCheckoutMode(false); show("drawer"); show("overlay"); }
 function closeAll() { ["modal", "drawer", "overlay"].forEach(id => document.getElementById(id).classList.remove("show")); }
 function toggleMenu() { document.getElementById("nav").classList.toggle("open"); }
+/* ---------- Custom idea → WhatsApp ---------- */
+document.getElementById("ideaForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = id => document.getElementById(id).value.trim();
+  const idea = v("ideaText");
+  if (!idea) { document.getElementById("ideaText").focus(); toast(t("Please describe your idea first.")); return; }
+  const date = v("ideaDate") ? new Date(v("ideaDate") + "T00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
+  const msg = ["Assalam o Alaikum Creative Creations! I'd like a custom order.", "",
+    v("ideaName") ? `Name: ${v("ideaName")}` : null, `Occasion: ${v("ideaOccasion")}`, `Idea: ${idea}`,
+    v("ideaBudget") ? `Budget: ${v("ideaBudget")}` : null, date ? `Needed by: ${date}` : null, "",
+    "Please share your suggestions and a price estimate."].filter(x => x !== null).join("\n");
+  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+});
+
 function toast(msg) {
   const t = document.getElementById("toast");
   t.textContent = msg; t.classList.add("show");
@@ -618,5 +546,14 @@ document.getElementById("searchInput").addEventListener("input", e => { state.se
 document.getElementById("sortSelect").addEventListener("change", e => { state.sort = e.target.value; renderGrid(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeAll(); });
 document.querySelectorAll(".section-head, .step, .review, .cat, .story-text").forEach(el => el.classList.add("reveal"));
-applyLang();
+// Load the admin panel's changes (prices, photos, new products), then draw the shop.
+async function loadCatalog() {
+  try {
+    const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 5000);
+    const res = await fetch("/api/catalog", { signal: ctl.signal }); clearTimeout(timer);
+    if (res.ok) applyCatalog((await res.json()).catalog);
+  } catch { /* offline or no API: show the built-in catalogue */ }
+  cart = cart.filter(it => PRODUCTS.some(p => p.id === it.id && !p.hidden));
+}
 observeReveal();
+loadCatalog().then(() => { applyLang(); document.getElementById("productGrid").removeAttribute("aria-busy"); });

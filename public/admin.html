@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin · Creative Creations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Great+Vibes&family=Jost:wght@300;400;500;600&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin">
+
+<header class="ad-head">
+  <a href="/" class="logo"><span class="logo-mark">CC</span><span class="logo-text">Creative <em>Creations</em></span></a>
+  <span class="ad-tag">Admin</span>
+  <div class="ad-head-actions" id="headActions" hidden>
+    <a href="/" target="_blank" rel="noopener" class="ad-link">View shop ↗</a>
+    <button type="button" class="ad-link" id="logoutBtn">Log out</button>
+  </div>
+</header>
+
+<!-- Login -->
+<main class="ad-login" id="loginView">
+  <form class="ad-card" id="loginForm">
+    <h1>Admin login</h1>
+    <p class="ad-muted">Manage product photos, prices and descriptions.</p>
+    <div class="field"><label class="lbl" for="password">Password</label>
+      <input type="password" id="password" autocomplete="current-password" required></div>
+    <p class="ad-error" id="loginError" role="alert"></p>
+    <button class="btn btn-dark full" type="submit">Log in</button>
+  </form>
+</main>
+
+<!-- Product list -->
+<main class="ad-main" id="listView" hidden>
+  <div class="ad-toolbar">
+    <div>
+      <h1>Products</h1>
+      <p class="ad-muted" id="countLine"></p>
+    </div>
+    <div class="ad-tools">
+      <input type="search" id="search" placeholder="Search products…" aria-label="Search products">
+      <select id="catFilter" aria-label="Category">
+        <option value="all">All categories</option>
+      </select>
+      <button type="button" class="btn btn-gold" id="addBtn">+ Add product</button>
+    </div>
+  </div>
+  <div class="ad-grid" id="grid"></div>
+</main>
+
+<!-- Editor -->
+<div class="ad-overlay" id="overlay" hidden></div>
+<section class="ad-editor" id="editor" role="dialog" aria-modal="true" aria-labelledby="edTitle" hidden>
+  <form id="editForm" novalidate>
+    <div class="ed-head">
+      <h2 id="edTitle">Edit product</h2>
+      <button type="button" class="ed-close" id="closeBtn" aria-label="Close">×</button>
+    </div>
+    <div class="ed-body">
+      <div class="ed-section">
+        <h3>Photos</h3>
+        <p class="ad-muted small">The first photo is shown on the shop. Use the arrows to change the order. Photos are resized before uploading.</p>
+        <div class="ed-photos" id="photos"></div>
+        <label class="ed-upload" id="uploadLabel">
+          <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" multiple>
+          <span>＋ Add photos</span>
+        </label>
+        <p class="ad-muted small" id="uploadStatus" role="status"></p>
+      </div>
+      <div class="ed-section">
+        <h3>Details</h3>
+        <div class="ed-two">
+          <div class="field"><label class="lbl" for="fName">Name (English)</label><input type="text" id="fName" maxlength="80" required></div>
+          <div class="field"><label class="lbl" for="fNameUr">Name (Urdu) <small>Optional</small></label><input type="text" id="fNameUr" maxlength="80" dir="rtl" lang="ur"></div>
+        </div>
+        <div class="ed-two">
+          <div class="field"><label class="lbl" for="fPrice">Price (Rs)</label><input type="number" id="fPrice" min="0" step="1" inputmode="numeric" required></div>
+          <div class="field"><label class="lbl" for="fWas">Old price (Rs) <small>Optional, shown crossed out</small></label><input type="number" id="fWas" min="0" step="1" inputmode="numeric"></div>
+        </div>
+        <p class="ad-muted small" id="priceNote" hidden></p>
+        <div class="ed-two">
+          <div class="field"><label class="lbl" for="fCat">Category</label><select id="fCat"></select></div>
+          <div class="field"><label class="lbl" for="fBadge">Badge <small>Optional, e.g. New, Bestseller</small></label><input type="text" id="fBadge" maxlength="20"></div>
+        </div>
+        <div class="field"><label class="lbl" for="fDesc">Description (English)</label><textarea id="fDesc" rows="3" maxlength="600"></textarea></div>
+        <div class="field"><label class="lbl" for="fDescUr">Description (Urdu) <small>Optional</small></label><textarea id="fDescUr" rows="3" maxlength="600" dir="rtl" lang="ur"></textarea></div>
+        <div class="field" id="iconField"><label class="lbl" for="fIcon">Icon <small>Shown when there is no photo</small></label><input type="text" id="fIcon" maxlength="8" class="ed-icon"></div>
+        <label class="ed-check"><input type="checkbox" id="fVisible"> Show this product on the shop</label>
+      </div>
+    </div>
+    <p class="ad-error" id="saveError" role="alert"></p>
+    <div class="ed-foot">
+      <button type="button" class="ed-delete" id="deleteBtn">Delete product</button>
+      <span class="ed-spacer"></span>
+      <button type="button" class="btn ad-btn-light" id="cancelBtn">Cancel</button>
+      <button type="submit" class="btn btn-dark" id="saveBtn">Save</button>
+    </div>
+  </form>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script src="products.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

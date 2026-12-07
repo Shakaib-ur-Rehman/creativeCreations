@@ -3,7 +3,36 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Creative Creations — Personalised Jewellery & Nikah Keepsakes</title>
+<title>Creative Creations | Custom Resin Jewellery, Nikah Certificates &amp; Gifts in Pakistan</title>
+<meta name="description" content="Handmade custom gifts in Pakistan: resin jewellery with real flowers, personalised name necklaces, Nikah certificates, wedding flower preservation, chocolate bouquets and surprise boxes. Share your idea and get a price estimate on WhatsApp.">
+<meta name="keywords" content="custom gifts Pakistan, personalised gifts, resin jewellery, resin art Pakistan, real flower jewellery, preserved flower pendant, name necklace Pakistan, nikah certificate, nikah nama design, nikah ring plate, wedding flower preservation, bridal jhumka, resin tray, resin cake stand, resin keychain, chocolate bouquet Pakistan, surprise box, Eid gift hamper, birthday gift ideas, anniversary gifts, handmade gifts online">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0f3d33">
+<link rel="canonical" href="https://creativecreations.site/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Creative Creations">
+<meta property="og:title" content="Creative Creations | Custom Resin Jewellery, Nikah Keepsakes &amp; Gifts">
+<meta property="og:description" content="Real flowers preserved forever. Handmade resin jewellery, Nikah certificates, chocolate bouquets and custom gifts, delivered all over Pakistan.">
+<meta property="og:url" content="https://creativecreations.site/">
+<meta property="og:locale" content="en_PK">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Creative Creations | Custom Handmade Gifts in Pakistan">
+<meta name="twitter:description" content="Resin jewellery with real flowers, Nikah keepsakes, chocolate bouquets and custom gifts. Share your idea on WhatsApp.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Store",
+  "name": "Creative Creations",
+  "url": "https://creativecreations.site/",
+  "description": "Handmade custom resin jewellery with real flowers, Nikah certificates and keepsakes, wedding flower preservation, chocolate bouquets and gift boxes, made to order and delivered all over Pakistan.",
+  "telephone": "+92 326 4029551",
+  "areaServed": { "@type": "Country", "name": "Pakistan" },
+  "currenciesAccepted": "PKR",
+  "paymentAccepted": "Cash on delivery, Bank transfer",
+  "sameAs": ["https://www.instagram.com/by_creative_creations/"],
+  "contactPoint": { "@type": "ContactPoint", "telephone": "+92 326 4029551", "contactType": "customer service", "availableLanguage": ["English", "Urdu"] }
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Great+Vibes&family=Jost:wght@300;400;500;600&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
@@ -33,6 +62,7 @@
     <a href="#shop" data-filter="decor">Resin Décor</a>
     <a href="#shop" data-filter="gifts">Bouquets &amp; Hampers</a>
     <a href="#shop" data-filter="nikah">Nikah &amp; Wedding</a>
+    <a href="#custom">Custom Order</a>
     <a href="#story">Our Story</a>
   </nav>
   <div class="header-actions">
@@ -135,7 +165,48 @@
       </select>
     </div>
   </div>
-  <div class="product-grid" id="productGrid"></div>
+  <div class="product-grid" id="productGrid" aria-busy="true"></div>
+</section>
+
+<!-- Custom order: share your idea -->
+<section class="section custom" id="custom">
+  <div class="custom-wrap">
+    <div class="custom-text">
+      <p class="eyebrow">Custom Orders · Made Just For You</p>
+      <h2>Have an idea? <em>We'll make it beautiful.</em></h2>
+      <p class="custom-lead">Dreaming of a personalised gift that isn't in our shop? Tell us your idea: a name, a date, your favourite flowers, colours or a picture you love. We'll suggest how to make it even more beautiful and send you a price estimate before anything is made.</p>
+      <ul class="custom-points">
+        <li><span>✎</span><div><b>Share your idea</b><small>Describe it here, or send a photo or screenshot on WhatsApp.</small></div></li>
+        <li><span>❀</span><div><b>Get design suggestions</b><small>Flowers, colours, names and finishing ideas from our team.</small></div></li>
+        <li><span>₨</span><div><b>Get your price estimate</b><small>You know the price before we start. Nothing is made until you approve.</small></div></li>
+      </ul>
+      <div class="custom-tags" aria-label="Popular custom orders">
+        <span>Custom name jewellery</span><span>Resin art</span><span>Nikah keepsakes</span><span>Wedding flower preservation</span><span>Birthday surprises</span><span>Anniversary gifts</span><span>Eid gifts</span><span>Chocolate bouquets</span><span>Bridal gifts</span><span>Gifts for him &amp; her</span>
+      </div>
+    </div>
+    <form class="custom-card" id="ideaForm" novalidate>
+      <h3>Tell us your idea</h3>
+      <div class="field"><label class="lbl" for="ideaName">Your name</label><input type="text" id="ideaName" maxlength="60" autocomplete="name" placeholder="e.g. Ayesha"></div>
+      <div class="field"><label class="lbl" for="ideaOccasion">Occasion</label>
+        <select id="ideaOccasion">
+          <option value="Nikah / Wedding">Nikah / Wedding</option>
+          <option value="Birthday">Birthday</option>
+          <option value="Anniversary">Anniversary</option>
+          <option value="Eid">Eid</option>
+          <option value="Engagement / Mehndi">Engagement / Mehndi</option>
+          <option value="Just because">Just because</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="field"><label class="lbl" for="ideaText">Your idea</label><textarea id="ideaText" rows="4" maxlength="800" placeholder="e.g. A resin tray with my nikah roses, our names in gold and the date"></textarea></div>
+      <div class="field-row">
+        <div class="field"><label class="lbl" for="ideaBudget">Budget <small>Optional</small></label><input type="text" id="ideaBudget" maxlength="30" placeholder="e.g. Rs 3,000"></div>
+        <div class="field"><label class="lbl" for="ideaDate">Needed by <small>Optional</small></label><input type="date" id="ideaDate"></div>
+      </div>
+      <button type="submit" class="btn btn-wa full">Send my idea on WhatsApp</button>
+      <p class="custom-note">We reply with design suggestions and a price estimate.</p>
+    </form>
+  </div>
 </section>
 
 <!-- How it works -->
@@ -200,7 +271,7 @@
       <p>Resin jewellery, preserved-flower keepsakes, chocolate bouquets and Nikah certificates, handmade to order.</p>
     </div>
     <div><h4>Shop</h4><a href="#shop" data-filter="jewellery">Resin Jewellery</a><a href="#shop" data-filter="decor">Resin Décor</a><a href="#shop" data-filter="gifts">Bouquets &amp; Hampers</a><a href="#shop" data-filter="nikah">Nikah &amp; Wedding</a></div>
-    <div><h4>Help</h4><a href="#how">How to Order</a><a href="https://wa.me/923264029551" target="_blank" rel="noopener">Custom Orders</a><a href="#how">Delivery all over Pakistan</a></div>
+    <div><h4>Help</h4><a href="#how">How to Order</a><a href="#custom">Custom Orders</a><a href="#how">Delivery all over Pakistan</a></div>
     <div><h4>Contact</h4><a href="https://wa.me/923264029551" target="_blank" rel="noopener">WhatsApp: 0326 4029551</a><a href="https://www.instagram.com/by_creative_creations/" target="_blank" rel="noopener">Instagram: @by_creative_creations</a></div>
   </div>
   <p class="copyright">© 2026 Creative Creations. All rights reserved.</p>
@@ -236,7 +307,7 @@
 <!-- Cart drawer -->
 <aside class="drawer" id="drawer">
   <div class="drawer-head"><h3>Your Bag</h3><button class="close" onclick="closeAll()">×</button></div>
-  <div class="ship-bar"><p id="shipMsg"></p><div class="bar"><div id="shipFill"></div></div></div>
+  <div class="ship-bar"><p id="shipMsg"></p></div>
   <div class="drawer-items" id="drawerItems"></div>
   <div class="checkout" id="checkoutView" hidden></div>
   <div class="drawer-foot" id="drawerFoot">
@@ -246,8 +317,15 @@
   </div>
 </aside>
 
+<!-- Floating WhatsApp support button -->
+<a class="wa-float" href="https://wa.me/923264029551?text=Hi%20Creative%20Creations%2C%20I%20need%20help%20with%20an%20order." target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
+  <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16.04 3C9.4 3 4 8.36 4 14.96c0 2.1.56 4.16 1.62 5.97L4 29l8.3-2.17a12.1 12.1 0 0 0 3.74.6h.01C22.66 27.43 28 22.07 28 15.47 28 12.3 26.75 9.3 24.48 7.04A11.9 11.9 0 0 0 16.04 3zm0 21.97h-.01c-1.18 0-2.34-.31-3.36-.9l-.24-.14-4.93 1.29 1.32-4.8-.16-.25a9.9 9.9 0 0 1-1.52-5.25c0-5.46 4.46-9.9 9.92-9.9 2.65 0 5.13 1.03 7 2.9a9.8 9.8 0 0 1 2.9 7c0 5.46-4.45 9.9-9.9 9.9zm5.43-7.4c-.3-.15-1.76-.86-2.03-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.48-1.75-1.65-2.05-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.6-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.48.71.31 1.27.5 1.7.63.71.23 1.36.2 1.88.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.08-.13-.27-.2-.57-.35z"/></svg>
+  <span class="wa-float-label">WhatsApp Support</span>
+</a>
+
 <div class="toast" id="toast"></div>
 
+<script src="products.js"></script>
 <script src="store.js"></script>
 </body>
 </html>
