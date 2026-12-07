@@ -48,6 +48,9 @@ const UR = {
   "Confirm your order": "اپنا آرڈر کنفرم کریں", "Send order on WhatsApp": "واٹس ایپ پر آرڈر بھیجیں",
   "Copy order details": "آرڈر کی تفصیل کاپی کریں", "Copied!": "کاپی ہو گیا!", "← Edit details": "→ تفصیل تبدیل کریں",
   "Subtotal": "ذیلی رقم", "Delivery": "ڈیلیوری", "Total": "کل رقم",
+  "On Sale": "سیل", "Special Offers": "خاص آفرز", "Limited-time discounts on handmade favourites.": "ہاتھ سے بنی پسندیدہ چیزوں پر محدود وقت کی رعایت۔",
+  "View all": "سب دیکھیں", "products": "اشیاء", "← All categories": "→ تمام کیٹیگریز", "Save": "بچت", "OFF": "رعایت",
+  "results for": "نتائج برائے", "Clear search": "تلاش صاف کریں",
   "WhatsApp will open with your order ready to send. We'll reply with your design proof and confirmation.": "واٹس ایپ پر آپ کا آرڈر تیار ہو گا، بس بھیج دیں۔ ہم ڈیزائن پروف اور تصدیق کے ساتھ جواب دیں گے۔",
 };
 const t = s => lang === "ur" ? (UR[s] || s) : s;
@@ -56,6 +59,25 @@ const pdesc = p => lang === "ur" && p.descUr ? p.descUr : p.desc;
 // Only photos uploaded from the admin panel are shown (Vercel Blob or local /uploads/).
 const safeImg = u => typeof u === "string" && (/^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\//.test(u) || /^\/uploads\/[\w.-]+$/.test(u)) ? u : null;
 const photos = p => (p.images || []).map(safeImg).filter(Boolean);
+const offPct = p => p.was && p.was > p.price ? Math.round((1 - p.price / p.was) * 100) : 0;
+
+// Shop sections, in display order. The intro text is read by customers and by search engines.
+const CAT_ORDER = ["jewellery", "decor", "gifts", "nikah"];
+const CAT_INFO = {
+  jewellery: { ico: "🌸",
+    en: "Handmade resin jewellery with real preserved flowers: flower pendants, resin earrings, bridal jhumkas and personalised name necklaces.",
+    ur: "اصلی محفوظ پھولوں والی ہاتھ سے بنی ریزن جیولری: پھولوں والے پینڈنٹ، ریزن جھمکے، برائیڈل جھمکا سیٹ اور نام والے ہار۔" },
+  decor: { ico: "🌹",
+    en: "Resin art for your home: preserved rose trays, resin cake stands, paperweights, name keychains and Mashallah name plaques.",
+    ur: "آپ کے گھر کے لیے ریزن آرٹ: گلاب والی ٹرے، ریزن کیک اسٹینڈ، پیپر ویٹ، نام والی کی چین اور ماشاءاللہ نیم پلیٹ۔" },
+  gifts: { ico: "💐",
+    en: "Chocolate bouquets, flower boxes, surprise snack boxes and Eid gift hampers for birthdays, anniversaries and every celebration.",
+    ur: "سالگرہ، شادی کی سالگرہ اور ہر خوشی کے لیے چاکلیٹ بکے، پھولوں کے باکس، سرپرائز اسنیک باکس اور عید گفٹ ہیمپرز۔" },
+  nikah: { ico: "💍",
+    en: "Nikah certificates, Nikah nama designs, ring plates and wedding flower preservation: keepsakes of your special day.",
+    ur: "نکاح نامے، نکاح نامہ ڈیزائن، رنگ پلیٹس اور شادی کے پھولوں کی حفاظت: آپ کے خاص دن کی یادگاریں۔" },
+};
+const catIntro = c => lang === "ur" ? CAT_INFO[c].ur : CAT_INFO[c].en;
 
 // Static page text: [selector, Urdu HTML for each match in order] (null = keep English)
 const UR_STATIC = [
@@ -72,8 +94,8 @@ const UR_STATIC = [
   ["#ideaOccasion option", ["نکاح / شادی", "سالگرہ", "شادی کی سالگرہ", "عید", "منگنی / مہندی", "بس یونہی", "کچھ اور"]],
   ["#ideaForm .btn", ["اپنا آئیڈیا واٹس ایپ پر بھیجیں"]],
   [".custom-note", ["ہم ڈیزائن کے مشوروں اور قیمت کے اندازے کے ساتھ جواب دیں گے۔"]],
-  [".hero .eyebrow", ["ہاتھ سے تیار · اصلی پھول · آپ کی پسند کے مطابق"]],
-  [".hero h1", ["اصلی پھول،<br><em>ہمیشہ کے لیے محفوظ۔</em>"]],
+  [".hero .eyebrow", ["پاکستان میں ہاتھ سے بنی ریزن جیولری اور کسٹم تحفے"]],
+  [".hero .h1-main", ["اصلی پھول،<br><em>ہمیشہ کے لیے محفوظ۔</em>"]],
   [".hero-sub", ["اصلی پھولوں والی ریزن جیولری اور یادگاریں، چاکلیٹ بکے، سرپرائز باکس اور خاص نکاح نامے: آرڈر پر ہاتھ سے تیار، پورے پاکستان میں ڈیلیوری۔"]],
   [".hero-ctas a", ["کلیکشن دیکھیں", "شادی کے پھول محفوظ کروائیں"]],
   [".hero-stats strong", [null, "اصلی", "پورا پاکستان"]],
@@ -89,8 +111,20 @@ const UR_STATIC = [
   [".cat > span", ["پینڈنٹ · جھمکے · بالیاں", "ٹرے · کیک اسٹینڈ · کی چین", "چاکلیٹ · گلاب · سرپرائز باکس", "نکاح نامے · رنگ پلیٹ · پھولوں کی یادگار"]],
   [".shop .eyebrow", ["ہماری کلیکشن"]],
   [".shop h2", ["ہاتھ سے تیار، <em>آرڈر پر</em>"]],
-  ["#filters .chip", ["سب", "ریزن جیولری", "ریزن ڈیکور", "بکے اور ہیمپرز", "نکاح اور شادی"]],
-  ["#sortSelect option", ["نمایاں", "قیمت: کم سے زیادہ", "قیمت: زیادہ سے کم"]],
+  [".shop .section-sub", ["ریزن جیولری، ریزن ڈیکور، چاکلیٹ بکے، گفٹ ہیمپرز اور نکاح کی یادگاریں دیکھیں۔ کسی بھی چیز پر ٹیپ کر کے اسے اپنی پسند کے مطابق بنائیں۔"]],
+  [".faq .eyebrow", ["سوال و جواب"]],
+  [".faq h2", ["اکثر پوچھے جانے والے <em>سوالات</em>"]],
+  [".faq summary", ["کیا آپ پورے پاکستان میں ریزن جیولری اور تحفے ڈیلیور کرتے ہیں؟", "میں آرڈر کی ادائیگی کیسے کر سکتا/سکتی ہوں؟",
+    "کیا میں ایسا کسٹم تحفہ آرڈر کر سکتا/سکتی ہوں جو شاپ میں نہیں ہے؟", "کیا آپ میرے نکاح یا شادی کے پھول ریزن میں محفوظ کر سکتے ہیں؟",
+    "ڈیجیٹل نکاح نامہ کتنی جلدی ملے گا؟", "کیا آپ کی ریزن جیولری میں پھول اصلی ہوتے ہیں؟"]],
+  [".faq details p", ["جی ہاں۔ ہم لاہور، کراچی، اسلام آباد، راولپنڈی، فیصل آباد، ملتان اور پشاور سمیت پاکستان کے ہر شہر میں ڈیلیوری کرتے ہیں۔ ڈیلیوری چارجز فی آرڈر 250 روپے ہیں اور ڈیزائن کی تصدیق کے بعد عموماً 5 سے 7 دن لگتے ہیں۔",
+    "آپ کیش آن ڈیلیوری یا بینک ٹرانسفر سے ادائیگی کر سکتے ہیں۔ ویب سائٹ پر آرڈر کریں، ہم بنانے سے پہلے واٹس ایپ پر آپ سے تفصیل کی تصدیق کریں گے۔",
+    "جی ہاں۔ کسٹم آرڈر فارم استعمال کریں یا واٹس ایپ پر اپنا آئیڈیا بھیجیں: نام، تاریخ، رنگ، پھول یا کوئی پسندیدہ تصویر۔ ہم ڈیزائن کے مشورے اور قیمت کا اندازہ بھیجیں گے، اور آپ کی منظوری کے بغیر کچھ نہیں بنے گا۔",
+    "جی ہاں۔ \"شادی کے پھول محفوظ کروائیں\" منتخب کریں، ہم واٹس ایپ پر آپ کے پھولوں کے پک اپ یا کورئیر کا انتظام کریں گے۔ آپ کے نکاح، بارات یا دلہن کے گلدستے کے پھول ریزن پیپر ویٹ، ٹرے یا نیم پلیٹ بن سکتے ہیں جو عمر بھر رہیں۔",
+    "ڈیجیٹل نکاح نامہ ہائی ریزولوشن PDF کی صورت میں 48 گھنٹوں میں آپ کے واٹس ایپ پر بھیجا جاتا ہے، کہیں بھی پرنٹ کے لیے تیار۔ فریم شدہ اور بغیر فریم پرنٹ شدہ نکاح نامے بھی دستیاب ہیں۔",
+    "جی ہاں۔ ہمارے پینڈنٹ، جھمکے، ٹرے اور پیپر ویٹ اصلی محفوظ کیے گئے پھولوں اور پتیوں سے ہاتھ سے بنائے جاتے ہیں، اس لیے ہر چیز منفرد ہوتی ہے۔"]],
+  ["#filters .chip", ["سب", "سیل", "ریزن جیولری", "ریزن ڈیکور", "بکے اور ہیمپرز", "نکاح اور شادی"]],
+  ["#sortSelect option", ["نمایاں", "قیمت: کم سے زیادہ", "قیمت: زیادہ سے کم", "سب سے زیادہ رعایت"]],
   [".how .eyebrow", ["طریقہ کار"]],
   [".how h2", ["تین آسان <em>مراحل</em> میں آپ کا آرڈر"]],
   [".step h3", ["پرسنلائز کریں", "تصدیق کریں", "وصول کریں"]],
@@ -111,7 +145,7 @@ const UR_STATIC = [
   [".footer-grid > div:first-child p", ["ریزن جیولری، پھولوں کی یادگاریں، چاکلیٹ بکے اور نکاح نامے، آرڈر پر ہاتھ سے تیار۔"]],
   [".footer h4", ["خریداری", "مدد", "رابطہ"]],
   [".footer-grid > div:nth-child(2) a", ["ریزن جیولری", "ریزن ڈیکور", "بکے اور ہیمپرز", "نکاح اور شادی"]],
-  [".footer-grid > div:nth-child(3) a", ["آرڈر کیسے کریں", "کسٹم آرڈرز", "پورے پاکستان میں ڈیلیوری"]],
+  [".footer-grid > div:nth-child(3) a", ["آرڈر کیسے کریں", "کسٹم آرڈرز", "عام سوالات", "پورے پاکستان میں ڈیلیوری"]],
   [".footer-grid > div:nth-child(4) a", ["واٹس ایپ: 0326 4029551", "انسٹاگرام: @by_creative_creations"]],
   [".copyright", ["© 2026 کریئیٹو کریئیشنز۔ جملہ حقوق محفوظ ہیں۔"]],
   [".qty-row .btn", ["بیگ میں شامل کریں"]],
@@ -215,29 +249,102 @@ const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;"
 const stars = r => "★".repeat(Math.round(r)) + "☆".repeat(5 - Math.round(r));
 
 /* ---------- Product grid ---------- */
-function renderGrid() {
-  const q = state.search.toLowerCase();
-  let list = PRODUCTS.filter(p => !p.hidden && (state.filter === "all" || p.cat === state.filter) &&
-    (p.name.toLowerCase().includes(q) || (p.ur || "").includes(state.search)));
-  if (state.sort === "low") list.sort((a, b) => a.price - b.price);
-  if (state.sort === "high") list.sort((a, b) => b.price - a.price);
-  const grid = document.getElementById("productGrid");
-  grid.innerHTML = list.length ? list.map(p => `
-    <article class="product reveal" onclick="openProduct(${p.id})">
+// "All" shows one section per category (plus Special Offers); a category, "On Sale" or a search shows one grid.
+function card(p) {
+  const off = offPct(p), pics = photos(p);
+  return `<article class="product reveal" data-id="${p.id}" tabindex="0" aria-label="${esc(pname(p))}, ${fmt(p.price)}">
       <div class="p-img ${bgClass(p)}" style="${bgStyle(p)}">
         ${p.badge ? `<span class="badge ${p.badge === "Sale" ? "sale" : ""}">${esc(p.badge)}</span>` : ""}
-        ${photos(p).length ? `<img class="p-photo" src="${esc(photos(p)[0])}" alt="${esc(pname(p))}" loading="lazy">` : `<div class="inner">${art(p)}</div>`}
-        <button class="quick">${t("Personalise ✦")}</button>
+        ${off ? `<span class="off-tag">-${off}%</span>` : ""}
+        ${pics.length ? `<img class="p-photo" src="${esc(pics[0])}" alt="${esc(pname(p))}, ${esc(t(CATS[p.cat]))} by Creative Creations" loading="lazy">` : `<div class="inner">${art(p)}</div>`}
+        <span class="quick" aria-hidden="true">${t("Personalise ✦")}</span>
       </div>
       <div class="p-info">
+        <span class="p-cat">${esc(t(CATS[p.cat]))}</span>
         <h3>${esc(pname(p))}</h3>
         <div class="p-meta">
           <span class="p-price"><b>${fmt(p.price)}</b>${p.was ? `<s>${fmt(p.was)}</s>` : ""}</span>
-          <span class="p-tag">${t("Handmade to order")}</span>
+          ${off ? `<span class="p-save">${t("Save")} ${fmt(p.was - p.price)}</span>` : `<span class="p-tag">${t("Handmade to order")}</span>`}
         </div>
       </div>
-    </article>`).join("") : `<p class="empty">${t("No products match your search.")}</p>`;
+    </article>`;
+}
+function block(key, title, intro, items, ico, limit) {
+  const shown = limit ? items.slice(0, limit) : items;
+  return `<section class="cat-block ${key === "sale" ? "cat-block-sale" : ""}" aria-labelledby="sec-${key}">
+    <div class="cat-block-head">
+      <span class="cat-block-ico" aria-hidden="true">${ico}</span>
+      <div class="cat-block-text">
+        <h3 id="sec-${key}">${esc(title)} <small>${items.length} ${t("products")}</small></h3>
+        <p>${esc(intro)}</p>
+      </div>
+      ${limit ? `<button type="button" class="see-all" data-filter="${key}">${t("View all")} →</button>` : ""}
+    </div>
+    <div class="product-grid">${shown.map(card).join("")}</div>
+  </section>`;
+}
+function renderGrid() {
+  const q = state.search.trim().toLowerCase();
+  const visible = PRODUCTS.filter(p => !p.hidden);
+  const sale = visible.filter(offPct);
+  document.querySelector(".chip-sale").hidden = !sale.length;
+  if (state.filter === "sale" && !sale.length) state.filter = "all";
+  const sorted = list => {
+    if (state.sort === "low") list.sort((a, b) => a.price - b.price);
+    if (state.sort === "high") list.sort((a, b) => b.price - a.price);
+    if (state.sort === "off") list.sort((a, b) => offPct(b) - offPct(a));
+    return list;
+  };
+  const grid = document.getElementById("productGrid");
+  let h;
+  if (state.filter === "all" && !q) {
+    h = (sale.length ? block("sale", t("Special Offers"), t("Limited-time discounts on handmade favourites."), sorted([...sale]), "🏷️", 4) : "") +
+      CAT_ORDER.map(c => [c, sorted(visible.filter(p => p.cat === c))]).filter(([, l]) => l.length)
+        .map(([c, l]) => block(c, t(CATS[c]), catIntro(c), l, CAT_INFO[c].ico, 4)).join("");
+  } else {
+    const list = sorted(visible.filter(p => (state.filter === "all" || (state.filter === "sale" ? offPct(p) : p.cat === state.filter)) &&
+      (!q || [p.name, p.ur, p.desc, p.descUr, CATS[p.cat], t(CATS[p.cat]), p.badge].some(x => (x || "").toLowerCase().includes(q)))));
+    const head = q
+      ? `<div class="results-head"><p>${list.length} ${t("results for")} “${esc(state.search.trim())}”</p><button type="button" class="see-all" data-clear>${t("Clear search")}</button></div>`
+      : state.filter === "sale"
+        ? `<div class="results-head"><div><h3>🏷️ ${t("Special Offers")}</h3><p>${t("Limited-time discounts on handmade favourites.")}</p></div><button type="button" class="see-all" data-filter="all">${t("← All categories")}</button></div>`
+        : state.filter !== "all"
+          ? `<div class="results-head"><div><h3>${CAT_INFO[state.filter].ico} ${esc(t(CATS[state.filter]))}</h3><p>${esc(catIntro(state.filter))}</p></div><button type="button" class="see-all" data-filter="all">${t("← All categories")}</button></div>`
+          : "";
+    h = head + (list.length ? `<div class="product-grid">${list.map(card).join("")}</div>` : `<p class="empty">${t("No products match your search.")}</p>`);
+  }
+  grid.innerHTML = h;
   observeReveal();
+}
+document.getElementById("productGrid").addEventListener("click", e => {
+  const f = e.target.closest("[data-filter]"), clear = e.target.closest("[data-clear]"), prod = e.target.closest(".product");
+  if (f) { setFilter(f.dataset.filter); document.getElementById("shop").scrollIntoView({ behavior: "smooth" }); }
+  else if (clear) { state.search = ""; document.getElementById("searchInput").value = ""; renderGrid(); }
+  else if (prod) openProduct(Number(prod.dataset.id));
+});
+document.getElementById("productGrid").addEventListener("keydown", e => {
+  const prod = e.target.closest(".product");
+  if (prod && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openProduct(Number(prod.dataset.id)); }
+});
+
+/* ---------- Structured data for Google (products with prices) ---------- */
+function productSchema() {
+  const base = location.origin + "/";
+  const abs = u => new URL(u, base).href;
+  const items = PRODUCTS.filter(p => !p.hidden).map((p, i) => {
+    const pics = photos(p).map(abs);
+    return { "@type": "ListItem", position: i + 1, item: {
+      "@type": "Product", name: p.name, description: p.desc, category: CATS[p.cat], url: `${base}#product-${p.id}`,
+      ...(pics.length ? { image: pics } : {}),
+      brand: { "@type": "Brand", name: "Creative Creations" },
+      offers: { "@type": "Offer", price: String(p.price), priceCurrency: "PKR", availability: "https://schema.org/InStock",
+        itemCondition: "https://schema.org/NewCondition", url: `${base}#product-${p.id}`,
+        seller: { "@type": "Organization", name: "Creative Creations" } },
+    } };
+  });
+  let el = document.getElementById("productSchema");
+  if (!el) { el = document.createElement("script"); el.type = "application/ld+json"; el.id = "productSchema"; document.head.appendChild(el); }
+  el.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "ItemList", name: "Creative Creations handmade gifts and resin jewellery", itemListElement: items });
 }
 
 /* ---------- Personalisation modal ---------- */
@@ -260,6 +367,7 @@ function openProduct(id) {
     ? `⚡ ${t("Order now, receive your <b>digital file within 48 hours</b>")}`
     : `🚚 ${t("Order today, arrives")} <b dir="ltr">${d1} – ${d2}</b>${" · " + t("Details confirmed on WhatsApp")}`;
   show("modal"); show("overlay");
+  history.replaceState(null, "", "#product-" + id);   // shareable link to this product
 }
 function addDays(n) {
   const d = new Date(); d.setDate(d.getDate() + n);
@@ -366,7 +474,9 @@ function updatePreview(fromInput = true) {
     ? (pics.length > 1 ? picThumbs.join("") : "")
     : (pics.length ? [thumb("design", `✦ ${t("Your design")}`), ...picThumbs].join("") : "");
   const price = unitPrice();
-  document.getElementById("mPrice").innerHTML = fmt(price) + (current.was ? `<s>${fmt(current.was)}</s>` : "");
+  // The old price moves up by the same amount as the chosen options, so the discount stays correct.
+  const was = offPct(current) ? current.was + (price - current.price) : 0;
+  document.getElementById("mPrice").innerHTML = fmt(price) + (was ? `<s>${fmt(was)}</s><span class="m-off">${offPct(current)}% ${t("OFF")}</span>` : "");
 }
 function showView(v) { view = v; updatePreview(false); }
 function changeQty(d) { qty = Math.max(1, Math.min(10, qty + d)); document.getElementById("qty").textContent = qty; }
@@ -505,7 +615,10 @@ async function copyOrder() {
 /* ---------- UI helpers ---------- */
 function show(id) { document.getElementById(id).classList.add("show"); }
 function openCart() { renderCart(); setCheckoutMode(false); show("drawer"); show("overlay"); }
-function closeAll() { ["modal", "drawer", "overlay"].forEach(id => document.getElementById(id).classList.remove("show")); }
+function closeAll() {
+  ["modal", "drawer", "overlay"].forEach(id => document.getElementById(id).classList.remove("show"));
+  if (location.hash.startsWith("#product-")) history.replaceState(null, "", location.pathname + location.search);
+}
 function toggleMenu() { document.getElementById("nav").classList.toggle("open"); }
 /* ---------- Custom idea → WhatsApp ---------- */
 document.getElementById("ideaForm").addEventListener("submit", e => {
@@ -556,4 +669,11 @@ async function loadCatalog() {
   cart = cart.filter(it => PRODUCTS.some(p => p.id === it.id && !p.hidden));
 }
 observeReveal();
-loadCatalog().then(() => { applyLang(); document.getElementById("productGrid").removeAttribute("aria-busy"); });
+loadCatalog().then(() => {
+  applyLang(); productSchema();
+  document.getElementById("productGrid").removeAttribute("aria-busy");
+  // Open a product from a shared link such as creativecreations.site/#product-5
+  const m = location.hash.match(/^#product-(\d+)$/);
+  const p = m && PRODUCTS.find(x => x.id === Number(m[1]) && !x.hidden);
+  if (p) { document.getElementById("shop").scrollIntoView(); openProduct(p.id); }
+});

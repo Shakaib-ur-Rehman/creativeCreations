@@ -58,6 +58,8 @@ function rebuild() {
 }
 const catName = c => CATS[c] || c;
 const img = p => (p.images || [])[0];
+const rs = n => "Rs " + Number(n).toLocaleString("en-PK");
+const offPct = p => p.was && p.was > p.price ? Math.round((1 - p.price / p.was) * 100) : 0;
 
 Object.entries(CATS).forEach(([k, v]) => {
   $("catFilter").insertAdjacentHTML("beforeend", `<option value="${k}">${esc(v)}</option>`);
@@ -68,17 +70,18 @@ $("catFilter").addEventListener("change", render);
 
 function render() {
   const q = $("search").value.trim().toLowerCase(), cat = $("catFilter").value;
-  const list = PRODUCTS.filter(p => (cat === "all" || p.cat === cat) && (!q || p.name.toLowerCase().includes(q)));
+  const list = PRODUCTS.filter(p => (cat === "all" || p.cat === cat || (cat === "sale" && offPct(p))) && (!q || p.name.toLowerCase().includes(q)));
+  const onSale = PRODUCTS.filter(p => !p.hidden && offPct(p)).length;
   const hidden = PRODUCTS.filter(p => p.hidden).length;
-  $("countLine").textContent = `${PRODUCTS.length} products · ${PRODUCTS.length - hidden} on the shop` + (hidden ? ` · ${hidden} hidden` : "");
+  $("countLine").textContent = `${PRODUCTS.length} products · ${PRODUCTS.length - hidden} on the shop` + (hidden ? ` · ${hidden} hidden` : "") + (onSale ? ` · ${onSale} on sale` : "");
   $("grid").innerHTML = list.length ? list.map(p => `
     <article class="ad-item ${p.hidden ? "is-hidden" : ""}">
-      <div class="ad-thumb">${img(p) ? `<img src="${esc(img(p))}" alt="" loading="lazy">${p.images.length > 1 ? `<span class="ad-count">${p.images.length} photos</span>` : ""}`
+      <div class="ad-thumb">${offPct(p) ? `<span class="ad-off">-${offPct(p)}%</span>` : ""}${img(p) ? `<img src="${esc(img(p))}" alt="" loading="lazy">${p.images.length > 1 ? `<span class="ad-count">${p.images.length} photos</span>` : ""}`
         : `<span>${esc(p.icon || "✦")}</span><span class="ad-nophoto">No photo yet</span>`}</div>
       <div class="ad-info">
         <h3>${esc(p.name)}</h3>
-        <div class="ad-meta"><span>${esc(catName(p.cat))}</span><b>Rs ${Number(p.price).toLocaleString("en-PK")}</b></div>
-        <div class="ad-meta"><span class="ad-pill ${p.hidden ? "off" : ""}">${p.hidden ? "Hidden" : "On the shop"}</span>${p.builtin ? "" : `<span class="ad-pill new">Added by you</span>`}</div>
+        <div class="ad-meta"><span>${esc(catName(p.cat))}</span><span class="ad-price"><b>${rs(p.price)}</b>${p.was ? `<s>${rs(p.was)}</s>` : ""}</span></div>
+        <div class="ad-meta"><span class="ad-pill ${p.hidden ? "off" : ""}">${p.hidden ? "Hidden" : "On the shop"}</span>${offPct(p) ? `<span class="ad-pill sale">${offPct(p)}% OFF</span>` : ""}${p.builtin ? "" : `<span class="ad-pill new">Added by you</span>`}</div>
         <div class="ad-actions">
           <button type="button" class="ad-edit" data-edit="${p.id}">Edit</button>
           <button type="button" data-toggle="${p.id}">${p.hidden ? "Show" : "Hide"}</button>
@@ -135,8 +138,10 @@ function openEditor(id) {
   $("edTitle").textContent = isNew ? "Add product" : "Edit product";
   $("fName").value = p.name || "";
   $("fNameUr").value = isNew ? "" : (p.nameUr || (p.ur && p.ur !== p.name ? p.ur : ""));
-  $("fPrice").value = p.price ?? "";
-  $("fWas").value = p.was || "";
+  const onSale = !isNew && p.was && p.was > p.price;
+  $("fRegular").value = isNew ? "" : (onSale ? p.was : p.price);
+  $("fSale").value = onSale ? p.price : "";
+  syncOff();
   $("fCat").value = p.cat;
   $("fBadge").value = p.badge || "";
   $("fDesc").value = p.desc || "";
@@ -162,6 +167,36 @@ async function closeEditor(force = false) {
   $("overlay").hidden = true; $("editor").hidden = true;
   if (unsaved.length && password) api("/api/upload", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ urls: unsaved }) }).catch(() => {});
 }
+
+/* ---------- Price & discount ---------- */
+// Regular price + optional sale price. "% off" is a helper that fills in the sale price.
+const num = id => $(id).value === "" ? null : Number($(id).value);
+function syncOff() {      // sale price changed: show the matching % off
+  const reg = num("fRegular"), sale = num("fSale");
+  $("fOff").value = reg > 0 && sale !== null && sale < reg ? Math.round((1 - sale / reg) * 100) : "";
+  pricePreview();
+}
+function applyOff() {     // % off changed: work out the sale price
+  const reg = num("fRegular"), off = num("fOff");
+  $("fSale").value = reg > 0 && off > 0 && off < 100 ? Math.round(reg * (1 - off / 100)) : "";
+  pricePreview();
+}
+function pricePreview() {
+  const reg = num("fRegular"), sale = num("fSale");
+  const el = $("pricePreview");
+  if (!(reg >= 0) || reg === null) { el.innerHTML = ""; return; }
+  if (sale !== null && sale >= reg) { el.innerHTML = `<span class="warn">Sale price must be lower than the regular price.</span>`; return; }
+  el.innerHTML = sale !== null
+    ? `Customers see: <b>${rs(sale)}</b> <s>${rs(reg)}</s> <span class="ad-pill sale">${Math.round((1 - sale / reg) * 100)}% OFF</span> · they save ${rs(reg - sale)}`
+    : `Customers see: <b>${rs(reg)}</b> (no discount)`;
+}
+$("fRegular").addEventListener("input", () => (num("fOff") ? applyOff() : syncOff()));
+$("fOff").addEventListener("input", applyOff);
+$("fSale").addEventListener("input", syncOff);
+document.querySelector(".ed-quick").addEventListener("click", e => {
+  const b = e.target.closest("[data-off]"); if (!b) return;
+  $("fOff").value = b.dataset.off; applyOff();
+});
 
 function renderPhotos() {
   const imgs = editing.images;
@@ -228,10 +263,11 @@ $("fileInput").addEventListener("change", async e => {
 $("editForm").addEventListener("submit", async e => {
   e.preventDefault();
   if (uploadsRunning) { $("saveError").textContent = "Please wait for the photos to finish uploading."; return; }
-  const name = $("fName").value.trim(), price = Number($("fPrice").value), was = $("fWas").value ? Number($("fWas").value) : null;
+  const name = $("fName").value.trim(), reg = num("fRegular"), sale = num("fSale");
   if (!name) { $("saveError").textContent = "Please enter a product name."; $("fName").focus(); return; }
-  if ($("fPrice").value === "" || !Number.isFinite(price) || price < 0) { $("saveError").textContent = "Please enter a valid price."; $("fPrice").focus(); return; }
-  if (was !== null && was <= price) { $("saveError").textContent = "Old price must be higher than the price (or leave it empty)."; $("fWas").focus(); return; }
+  if (reg === null || !Number.isFinite(reg) || reg < 0) { $("saveError").textContent = "Please enter a valid regular price."; $("fRegular").focus(); return; }
+  if (sale !== null && (!Number.isFinite(sale) || sale < 0 || sale >= reg)) { $("saveError").textContent = "Sale price must be lower than the regular price (or leave it empty)."; $("fSale").focus(); return; }
+  const price = sale !== null ? sale : reg, was = sale !== null ? Math.round(reg) : null;
   const item = { id: editing.id, name, nameUr: $("fNameUr").value.trim(), cat: $("fCat").value, price: Math.round(price), was,
     badge: $("fBadge").value.trim(), desc: $("fDesc").value.trim(), descUr: $("fDescUr").value.trim(),
     icon: $("fIcon").value.trim(), images: editing.images, hidden: !$("fVisible").checked };

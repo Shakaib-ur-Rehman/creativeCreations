@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Admin · Creative Creations</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Great+Vibes&family=Jost:wght@300;400;500;600&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="admin.css">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/admin.css">
 </head>
 <body class="admin">
 
@@ -44,6 +45,7 @@
       <input type="search" id="search" placeholder="Search products…" aria-label="Search products">
       <select id="catFilter" aria-label="Category">
         <option value="all">All categories</option>
+        <option value="sale">On sale (discount)</option>
       </select>
       <button type="button" class="btn btn-gold" id="addBtn">+ Add product</button>
     </div>
@@ -76,16 +78,28 @@
           <div class="field"><label class="lbl" for="fName">Name (English)</label><input type="text" id="fName" maxlength="80" required></div>
           <div class="field"><label class="lbl" for="fNameUr">Name (Urdu) <small>Optional</small></label><input type="text" id="fNameUr" maxlength="80" dir="rtl" lang="ur"></div>
         </div>
-        <div class="ed-two">
-          <div class="field"><label class="lbl" for="fPrice">Price (Rs)</label><input type="number" id="fPrice" min="0" step="1" inputmode="numeric" required></div>
-          <div class="field"><label class="lbl" for="fWas">Old price (Rs) <small>Optional, shown crossed out</small></label><input type="number" id="fWas" min="0" step="1" inputmode="numeric"></div>
+      </div>
+      <div class="ed-section">
+        <h3>Price &amp; discount</h3>
+        <div class="ed-three">
+          <div class="field"><label class="lbl" for="fRegular">Regular price (Rs)</label><input type="number" id="fRegular" min="0" step="1" inputmode="numeric" required></div>
+          <div class="field"><label class="lbl" for="fOff">Discount (% off) <small>Optional</small></label><input type="number" id="fOff" min="1" max="90" step="1" inputmode="numeric" placeholder="e.g. 20"></div>
+          <div class="field"><label class="lbl" for="fSale">Sale price (Rs) <small>Optional</small></label><input type="number" id="fSale" min="0" step="1" inputmode="numeric"></div>
         </div>
+        <div class="ed-quick" aria-label="Quick discount">
+          <span class="ad-muted small">Quick discount:</span>
+          <button type="button" data-off="10">10%</button><button type="button" data-off="15">15%</button><button type="button" data-off="20">20%</button><button type="button" data-off="25">25%</button><button type="button" data-off="30">30%</button><button type="button" data-off="">No discount</button>
+        </div>
+        <p class="ed-price-preview" id="pricePreview" aria-live="polite"></p>
         <p class="ad-muted small" id="priceNote" hidden></p>
+      </div>
+      <div class="ed-section">
+        <h3>Category &amp; text</h3>
         <div class="ed-two">
           <div class="field"><label class="lbl" for="fCat">Category</label><select id="fCat"></select></div>
           <div class="field"><label class="lbl" for="fBadge">Badge <small>Optional, e.g. New, Bestseller</small></label><input type="text" id="fBadge" maxlength="20"></div>
         </div>
-        <div class="field"><label class="lbl" for="fDesc">Description (English)</label><textarea id="fDesc" rows="3" maxlength="600"></textarea></div>
+        <div class="field"><label class="lbl" for="fDesc">Description (English) <small>Tip: mention what it is, the material and the occasion. Customers and Google read this.</small></label><textarea id="fDesc" rows="3" maxlength="600"></textarea></div>
         <div class="field"><label class="lbl" for="fDescUr">Description (Urdu) <small>Optional</small></label><textarea id="fDescUr" rows="3" maxlength="600" dir="rtl" lang="ur"></textarea></div>
         <div class="field" id="iconField"><label class="lbl" for="fIcon">Icon <small>Shown when there is no photo</small></label><input type="text" id="fIcon" maxlength="8" class="ed-icon"></div>
         <label class="ed-check"><input type="checkbox" id="fVisible"> Show this product on the shop</label>
@@ -103,7 +117,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="products.js"></script>
-<script src="admin.js"></script>
+<script src="/products.js"></script>
+<script src="/admin.js"></script>
 </body>
 </html>

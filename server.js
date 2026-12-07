@@ -52,6 +52,7 @@ http.createServer((req, res) => {
     });
   }
 
+  if (urlPath === "/admin" || urlPath === "/admin/") urlPath = "/admin.html";   // short admin address
   if (urlPath.endsWith("/")) urlPath += "index.html";
   const file = path.join(PUBLIC, urlPath);
   const rel = path.relative(PUBLIC, file);
@@ -65,7 +66,7 @@ http.createServer((req, res) => {
   });
 }).listen(PORT, () => {
   console.log(`\n  ✦ Creative Creations is running at http://localhost:${PORT}`);
-  console.log(`    Admin panel: http://localhost:${PORT}/admin.html`);
+  console.log(`    Admin panel: http://localhost:${PORT}/admin`);
   if (!process.env.ADMIN_PASSWORD) console.log("    (Admin login is off: put ADMIN_PASSWORD=your-password in a .env file to turn it on.)");
   console.log("    Press Ctrl+C to stop.\n");
 });

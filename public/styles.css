@@ -479,3 +479,50 @@ html[dir="rtl"] .wa-float:hover .wa-float-label { padding-right: 0; padding-left
 .product:hover .p-img .p-photo { transform: scale(1.06); }
 .preview { position: relative; overflow: hidden; }
 .ci-img { position: relative; overflow: hidden; }
+
+/* ============ Categorized shop, discounts, FAQ ============ */
+.hero h1 .h1-kicker { display: block; font-family: var(--sans); line-height: 1.6; margin-bottom: 1.2rem; font-size: .72rem; }
+.hero h1 .h1-main { display: block; }
+.section-sub { max-width: 640px; margin: 1rem auto 0; color: var(--muted); }
+.chip-sale { border-color: #b4533c; color: #b4533c; }
+.chip-sale.active { background: #b4533c; border-color: #b4533c; color: #fff; }
+.chip-sale[hidden] { display: none; }
+
+.cat-block + .cat-block { margin-top: 4rem; }
+.cat-block-head { display: flex; align-items: center; gap: 1.1rem; margin-bottom: 1.6rem; padding-bottom: 1.1rem; border-bottom: 1px solid var(--line); }
+.cat-block-ico { flex: none; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; font-size: 1.7rem; background: linear-gradient(160deg, var(--blush), var(--cream)); box-shadow: inset 0 0 0 1px var(--line); }
+.cat-block-text { flex: 1; min-width: 0; }
+.cat-block-text h3, .results-head h3 { font-size: clamp(1.6rem, 3vw, 2.1rem); color: var(--emerald); font-weight: 600; }
+.cat-block-text h3 small { font-family: var(--sans); font-size: .78rem; color: var(--muted); font-weight: 400; letter-spacing: .05em; margin-inline-start: .4rem; }
+.cat-block-text p, .results-head p { color: var(--muted); font-size: .92rem; max-width: 720px; }
+.cat-block-sale { background: linear-gradient(160deg, #fdf1ec, #fff 60%); border: 1px solid #f0d5ca; border-radius: var(--radius); padding: 1.8rem; }
+.cat-block-sale .cat-block-ico { background: #b4533c; box-shadow: none; }
+.see-all { flex: none; padding: .6rem 1.2rem; border-radius: 50px; border: 1px solid var(--emerald); color: var(--emerald); font-size: .85rem; font-weight: 500; transition: .2s; white-space: nowrap; }
+.see-all:hover { background: var(--emerald); color: var(--ivory); }
+.results-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.8rem; flex-wrap: wrap; }
+
+.product:focus-visible { outline: 2px solid var(--gold); outline-offset: 6px; border-radius: var(--radius); }
+.product:focus-visible .quick { opacity: 1; transform: none; }
+.quick { text-align: center; }
+.off-tag { position: absolute; top: 14px; right: 14px; z-index: 2; background: #b4533c; color: #fff; font-weight: 600; font-size: .8rem; padding: .3rem .7rem; border-radius: 50px; box-shadow: 0 6px 14px -6px rgba(180, 83, 60, .7); }
+html[dir=rtl] .off-tag { right: auto; left: 14px; }
+.p-cat { display: block; font-size: .68rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); margin-bottom: .15rem; }
+.p-save { font-size: .75rem; font-weight: 600; color: #b4533c; background: #fbe9e3; padding: .15rem .55rem; border-radius: 50px; }
+.m-off { display: inline-block; margin-inline-start: .6rem; font-size: .8rem; font-weight: 600; color: #fff; background: #b4533c; padding: .15rem .6rem; border-radius: 50px; vertical-align: middle; font-family: var(--sans); }
+
+.faq-list { max-width: 820px; margin: 0 auto; display: grid; gap: .8rem; }
+.faq details { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 1.1rem 1.4rem; transition: border-color .2s; }
+.faq details[open] { border-color: var(--gold); }
+.faq summary { cursor: pointer; font-family: var(--serif); font-size: 1.25rem; font-weight: 600; color: var(--emerald); list-style: none; display: flex; justify-content: space-between; gap: 1rem; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; color: var(--gold); font-size: 1.5rem; line-height: 1; transition: transform .2s; }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details p { margin-top: .7rem; color: var(--muted); }
+
+@media (max-width: 560px) {
+  .cat-block-head { flex-wrap: wrap; }
+  .cat-block-ico { width: 46px; height: 46px; font-size: 1.3rem; }
+  .cat-block-text { flex-basis: calc(100% - 70px); }
+  .see-all { margin-inline-start: auto; }
+  .cat-block-sale { padding: 1.1rem; }
+}

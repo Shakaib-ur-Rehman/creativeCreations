@@ -33,6 +33,21 @@
   "contactPoint": { "@type": "ContactPoint", "telephone": "+92 326 4029551", "contactType": "customer service", "availableLanguage": ["English", "Urdu"] }
 }
 </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    { "@type": "Question", "name": "Do you deliver resin jewellery and gifts all over Pakistan?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. We deliver to every city in Pakistan, including Lahore, Karachi, Islamabad, Rawalpindi, Faisalabad, Multan and Peshawar. Delivery is Rs 250 per order and usually takes 5 to 7 days after your design is confirmed." } },
+    { "@type": "Question", "name": "How can I pay for my order?", "acceptedAnswer": { "@type": "Answer", "text": "You can pay cash on delivery or by bank transfer. Place your order on the website and we confirm the details with you on WhatsApp before we start making it." } },
+    { "@type": "Question", "name": "Can I order a custom gift that is not in the shop?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Use the custom order form or message us on WhatsApp with your idea: names, dates, colours, flowers or a picture you like. We send design suggestions and a price estimate, and nothing is made until you approve." } },
+    { "@type": "Question", "name": "Can you preserve my nikah or wedding flowers in resin?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Choose Wedding Flower Preservation and we arrange pickup or courier for your flowers on WhatsApp. Your nikah, barat or bridal bouquet flowers can become a resin paperweight, tray or name plaque that lasts a lifetime." } },
+    { "@type": "Question", "name": "How quickly will I get a digital Nikah certificate?", "acceptedAnswer": { "@type": "Answer", "text": "The digital Nikah certificate is a high-resolution PDF sent to your WhatsApp within 48 hours, ready to print anywhere. Framed and unframed printed Nikah certificates are also available." } },
+    { "@type": "Question", "name": "Are the flowers in your resin jewellery real?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Our pendants, earrings, jhumkas, trays and paperweights are handmade with real preserved flowers and petals, so every piece is unique." } }
+  ]
+}
+</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Great+Vibes&family=Jost:wght@300;400;500;600&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
@@ -75,12 +90,12 @@
   </div>
 </header>
 
+<main id="main">
 <!-- Hero -->
 <section class="hero">
   <div class="hero-pattern"></div>
   <div class="hero-content">
-    <p class="eyebrow">Handmade · Real Flowers · Personalised</p>
-    <h1>Real flowers,<br><em>preserved forever.</em></h1>
+    <h1><span class="eyebrow h1-kicker">Handmade Resin Jewellery &amp; Custom Gifts in Pakistan</span><span class="h1-main">Real flowers,<br><em>preserved forever.</em></span></h1>
     <p class="hero-sub">Resin jewellery and keepsakes made with real flowers, chocolate bouquets, surprise boxes and personalised Nikah certificates, handmade to order and delivered all over Pakistan.</p>
     <div class="hero-ctas">
       <a href="#shop" class="btn btn-gold">Shop the Collection</a>
@@ -147,25 +162,28 @@
   <div class="section-head">
     <p class="eyebrow">Our Collection</p>
     <h2>Handmade, <em>made to order</em></h2>
+    <p class="section-sub">Browse resin jewellery, resin décor, chocolate bouquets, gift hampers and Nikah keepsakes. Tap any product to personalise it.</p>
   </div>
   <div class="shop-bar">
     <div class="filters" id="filters">
       <button class="chip active" data-filter="all">All</button>
+      <button class="chip chip-sale" data-filter="sale" hidden>On Sale</button>
       <button class="chip" data-filter="jewellery">Resin Jewellery</button>
       <button class="chip" data-filter="decor">Resin Décor</button>
       <button class="chip" data-filter="gifts">Bouquets &amp; Hampers</button>
       <button class="chip" data-filter="nikah">Nikah &amp; Wedding</button>
     </div>
     <div class="shop-tools">
-      <input type="search" id="searchInput" placeholder="Search products…">
-      <select id="sortSelect">
+      <input type="search" id="searchInput" placeholder="Search products…" aria-label="Search products">
+      <select id="sortSelect" aria-label="Sort products">
         <option value="featured">Featured</option>
         <option value="low">Price: Low to High</option>
         <option value="high">Price: High to Low</option>
+        <option value="off">Biggest discount</option>
       </select>
     </div>
   </div>
-  <div class="product-grid" id="productGrid" aria-busy="true"></div>
+  <div class="shop-results" id="productGrid" aria-busy="true" aria-live="polite"></div>
 </section>
 
 <!-- Custom order: share your idea -->
@@ -253,6 +271,22 @@
   <p class="sample-note">Sample reviews for preview. Replace them with your real customer reviews before launch.</p>
 </section>
 
+<!-- FAQ -->
+<section class="section faq" id="faq">
+  <div class="section-head">
+    <p class="eyebrow">Questions &amp; Answers</p>
+    <h2>Frequently asked <em>questions</em></h2>
+  </div>
+  <div class="faq-list">
+    <details><summary>Do you deliver resin jewellery and gifts all over Pakistan?</summary><p>Yes. We deliver to every city in Pakistan, including Lahore, Karachi, Islamabad, Rawalpindi, Faisalabad, Multan and Peshawar. Delivery is Rs 250 per order and usually takes 5 to 7 days after your design is confirmed.</p></details>
+    <details><summary>How can I pay for my order?</summary><p>You can pay cash on delivery or by bank transfer. Place your order on the website and we confirm the details with you on WhatsApp before we start making it.</p></details>
+    <details><summary>Can I order a custom gift that is not in the shop?</summary><p>Yes. Use the custom order form or message us on WhatsApp with your idea: names, dates, colours, flowers or a picture you like. We send design suggestions and a price estimate, and nothing is made until you approve.</p></details>
+    <details><summary>Can you preserve my nikah or wedding flowers in resin?</summary><p>Yes. Choose Wedding Flower Preservation and we arrange pickup or courier for your flowers on WhatsApp. Your nikah, barat or bridal bouquet flowers can become a resin paperweight, tray or name plaque that lasts a lifetime.</p></details>
+    <details><summary>How quickly will I get a digital Nikah certificate?</summary><p>The digital Nikah certificate is a high-resolution PDF sent to your WhatsApp within 48 hours, ready to print anywhere. Framed and unframed printed Nikah certificates are also available.</p></details>
+    <details><summary>Are the flowers in your resin jewellery real?</summary><p>Yes. Our pendants, earrings, jhumkas, trays and paperweights are handmade with real preserved flowers and petals, so every piece is unique.</p></details>
+  </div>
+</section>
+
 <!-- Instagram / contact band -->
 <section class="newsletter">
   <h2>See our latest <em>creations</em></h2>
@@ -263,6 +297,8 @@
   </div>
 </section>
 
+</main>
+
 <!-- Footer -->
 <footer class="footer">
   <div class="footer-grid">
@@ -271,7 +307,7 @@
       <p>Resin jewellery, preserved-flower keepsakes, chocolate bouquets and Nikah certificates, handmade to order.</p>
     </div>
     <div><h4>Shop</h4><a href="#shop" data-filter="jewellery">Resin Jewellery</a><a href="#shop" data-filter="decor">Resin Décor</a><a href="#shop" data-filter="gifts">Bouquets &amp; Hampers</a><a href="#shop" data-filter="nikah">Nikah &amp; Wedding</a></div>
-    <div><h4>Help</h4><a href="#how">How to Order</a><a href="#custom">Custom Orders</a><a href="#how">Delivery all over Pakistan</a></div>
+    <div><h4>Help</h4><a href="#how">How to Order</a><a href="#custom">Custom Orders</a><a href="#faq">FAQ</a><a href="#how">Delivery all over Pakistan</a></div>
     <div><h4>Contact</h4><a href="https://wa.me/923264029551" target="_blank" rel="noopener">WhatsApp: 0326 4029551</a><a href="https://www.instagram.com/by_creative_creations/" target="_blank" rel="noopener">Instagram: @by_creative_creations</a></div>
   </div>
   <p class="copyright">© 2026 Creative Creations. All rights reserved.</p>

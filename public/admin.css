@@ -95,3 +95,16 @@ body.admin { background: #f6f1e7; min-height: 100vh; }
 .ad-head .logo-text { color: var(--ivory); }
 .admin .small { text-align: left; margin-top: 0; font-size: .82rem; }
 .admin .toast { max-width: 92vw; text-align: center; }
+
+/* Price & discount */
+.ed-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.ed-quick { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: .2rem 0 .6rem; }
+.ed-quick button { padding: .35rem .8rem; border-radius: 50px; border: 1px solid var(--line); background: #fff; font: inherit; font-size: .8rem; cursor: pointer; }
+.ed-quick button:hover { border-color: var(--gold); }
+.ed-price-preview { font-size: .9rem; background: #fff; border: 1px dashed var(--line); border-radius: 12px; padding: .6rem .9rem; min-height: 2.4em; }
+.ed-price-preview:empty { display: none; }
+.ed-price-preview s, .ad-price s { color: var(--muted); margin-left: .3rem; font-size: .85em; }
+.ed-price-preview .warn { color: #b3261e; }
+.ad-pill.sale { background: #b4533c; color: #fff; margin-left: .3rem; }
+.ad-off { position: absolute; top: 8px; left: 8px; z-index: 1; background: #b4533c; color: #fff; font-size: .75rem; font-weight: 600; padding: .15rem .55rem; border-radius: 50px; }
+@media (max-width: 600px) { .ed-three { grid-template-columns: 1fr; gap: 0; } }
