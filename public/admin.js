@@ -38,7 +38,7 @@ $("logoutBtn").addEventListener("click", () => logout());
 function logout(msg = "") {
   sessionStorage.removeItem(PW_KEY); password = "";
   closeEditor(true);
-  $("listView").hidden = true; $("headActions").hidden = true; $("loginView").hidden = false;
+  $("listView").hidden = true; $("reviewsView").hidden = true; $("tabs").hidden = true; $("headActions").hidden = true; $("loginView").hidden = false;
   $("password").value = ""; $("loginError").textContent = msg;
 }
 
@@ -46,7 +46,9 @@ async function start() {
   const data = await api("/api/catalog?fresh=" + Date.now(), { cache: "no-store" });
   catalog = data.catalog || { items: [] }; etag = data.etag || null;
   rebuild();
-  $("loginView").hidden = true; $("listView").hidden = false; $("headActions").hidden = false;
+  $("loginView").hidden = true; $("headActions").hidden = false; $("tabs").hidden = false;
+  showTab(sessionStorage.getItem("cc_admin_tab") || "listView");
+  loadAdminReviews();
   render();
 }
 
@@ -297,5 +299,85 @@ function toast(msg) {
   el.textContent = msg; el.classList.add("show");
   clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 3200);
 }
+
+/* ---------- Tabs ---------- */
+function showTab(id) {
+  ["listView", "reviewsView"].forEach(v => { $(v).hidden = v !== id; });
+  document.querySelectorAll("#tabs [data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === id));
+  sessionStorage.setItem("cc_admin_tab", id);
+}
+$("tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) showTab(b.dataset.tab); });
+
+/* ---------- Reviews ---------- */
+let adminReviews = [];
+const stars = n => "★".repeat(n) + "☆".repeat(5 - n);
+const STATUS = { pending: ["Waiting for approval", "wait"], approved: ["On the shop", ""], hidden: ["Hidden", "off"] };
+
+async function loadAdminReviews() {
+  try { adminReviews = (await api("/api/reviews?all=1&t=" + Date.now(), { cache: "no-store" })).reviews || []; }
+  catch (err) { $("rvList").innerHTML = `<p class="ad-empty">${esc(err.message)}</p>`; return; }
+  renderReviews();
+}
+function renderReviews() {
+  const f = $("rvFilter").value;
+  const count = s => adminReviews.filter(r => r.status === s).length;
+  const pending = count("pending");
+  $("pendingBadge").textContent = pending; $("pendingBadge").hidden = !pending;
+  $("rvCountLine").textContent = `${adminReviews.length} reviews · ${count("approved")} on the shop` + (pending ? ` · ${pending} waiting for approval` : "");
+  const list = adminReviews.filter(r => f === "all" || r.status === f);
+  $("rvList").innerHTML = list.length ? list.map(r => {
+    const p = r.product && PRODUCTS.find(x => x.id === r.product);
+    const [label, cls] = STATUS[r.status] || STATUS.hidden;
+    return `<article class="rv-item ${r.status}">
+      <div class="rv-item-head">
+        <span class="rv-item-stars" aria-label="${r.rating} stars">${stars(r.rating)}</span>
+        <span class="ad-pill ${cls}">${label}</span>
+      </div>
+      <p class="rv-item-text" dir="auto">“${esc(r.text)}”</p>
+      <p class="rv-item-meta"><b dir="auto">${esc(r.name)}</b>${r.city ? ` · <span dir="auto">${esc(r.city)}</span>` : ""}${p ? ` · ${esc(p.name)}` : ""}
+        · ${new Date(r.date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })} · ${r.source === "admin" ? "Added by you" : "Written on the shop"}</p>
+      <div class="ad-actions">
+        ${r.status !== "approved" ? `<button type="button" class="ad-edit" data-rv="approve" data-id="${esc(r.id)}">Approve</button>` : `<button type="button" data-rv="hide" data-id="${esc(r.id)}">Hide</button>`}
+        <button type="button" class="ad-del" data-rv="delete" data-id="${esc(r.id)}">Delete</button>
+      </div>
+    </article>`;
+  }).join("") : `<p class="ad-empty">${f === "pending" ? "No reviews are waiting for approval." : "No reviews yet. Add the ones customers sent you with + Add review."}</p>`;
+}
+$("rvFilter").addEventListener("change", renderReviews);
+$("rvList").addEventListener("click", async e => {
+  const b = e.target.closest("[data-rv]"); if (!b) return;
+  const op = b.dataset.rv;
+  if (op === "delete" && !confirm("Delete this review? This cannot be undone.")) return;
+  b.disabled = true;
+  try {
+    adminReviews = (await api("/api/reviews", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op, id: b.dataset.id }) })).reviews;
+    renderReviews();
+    toast(op === "approve" ? "Approved ✓ It shows on the shop within a minute." : op === "hide" ? "Hidden from the shop." : "Review deleted.");
+  } catch (err) { toast(err.message); b.disabled = false; }
+});
+
+// Add a review (for reviews received on WhatsApp / Instagram)
+$("rvAddBtn").addEventListener("click", () => {
+  $("raProduct").innerHTML = `<option value="">None</option>` + PRODUCTS.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
+  $("raDate").value = new Date().toISOString().slice(0, 10);
+  $("raError").textContent = "";
+  $("rvAddForm").hidden = false; $("raName").focus();
+});
+$("raCancel").addEventListener("click", () => { $("rvAddForm").reset(); $("rvAddForm").hidden = true; });
+$("rvAddForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const review = { name: $("raName").value.trim(), city: $("raCity").value.trim(), rating: Number($("raRating").value),
+    product: $("raProduct").value || null, date: $("raDate").value, text: $("raText").value.trim() };
+  if (!review.name) { $("raError").textContent = "Please enter the customer's name."; return $("raName").focus(); }
+  if (review.text.length < 10) { $("raError").textContent = "Please paste the review text (at least 10 characters)."; return $("raText").focus(); }
+  const btn = $("raSave"); btn.disabled = true; $("raError").textContent = "";
+  try {
+    adminReviews = (await api("/api/reviews", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "add", review }) })).reviews;
+    e.target.reset(); e.target.hidden = true;
+    $("rvFilter").value = "all"; renderReviews();
+    toast("Review added ✓ It shows on the shop within a minute.");
+  } catch (err) { $("raError").textContent = err.message; }
+  finally { btn.disabled = false; }
+});
 
 if (password) start().catch(() => logout());

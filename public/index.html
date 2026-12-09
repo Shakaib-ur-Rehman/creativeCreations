@@ -66,12 +66,13 @@
 
 <!-- Header -->
 <header class="header" id="top">
-  <button class="icon-btn menu-btn" aria-label="Menu" onclick="toggleMenu()">☰</button>
+  <button class="icon-btn menu-btn" aria-label="Menu" aria-controls="nav" aria-expanded="false" onclick="toggleMenu()">☰</button>
   <a href="#top" class="logo">
     <span class="logo-mark">CC</span>
     <span class="logo-text">Creative <em>Creations</em></span>
   </a>
-  <nav class="nav" id="nav">
+  <nav class="nav" id="nav" aria-label="Main menu">
+    <div class="nav-head"><span class="logo-text">Creative <em>Creations</em></span><button type="button" class="nav-close" aria-label="Close menu" onclick="toggleMenu(false)">×</button></div>
     <a href="#shop" data-filter="all">Shop All</a>
     <a href="#shop" data-filter="jewellery">Resin Jewellery</a>
     <a href="#shop" data-filter="decor">Resin Décor</a>
@@ -79,10 +80,11 @@
     <a href="#shop" data-filter="nikah">Nikah &amp; Wedding</a>
     <a href="#custom">Custom Order</a>
     <a href="#story">Our Story</a>
+    <a href="https://wa.me/923264029551" class="nav-wa" target="_blank" rel="noopener">WhatsApp: 0326 4029551</a>
   </nav>
   <div class="header-actions">
     <button class="lang-btn" id="langBtn" onclick="toggleLang()" aria-label="Switch language">اردو</button>
-    <button class="icon-btn" aria-label="Search" onclick="document.getElementById('searchInput').focus(); location.hash='shop'">⌕</button>
+    <button class="icon-btn" aria-label="Search" onclick="openSearch()">⌕</button>
     <button class="icon-btn cart-btn" aria-label="Cart" onclick="openCart()">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
       <span class="cart-count" id="cartCount">0</span>
@@ -137,21 +139,74 @@
     <p class="eyebrow">Shop by Category</p>
     <h2>Something for every <em>beautiful moment</em></h2>
   </div>
+  <!-- Shared gold gradients for the line illustrations -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="ccGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a87a2c"/><stop offset=".45" stop-color="#e3c278"/><stop offset=".7" stop-color="#b98d3d"/><stop offset="1" stop-color="#d9b25f"/></linearGradient>
+      <linearGradient id="ccGoldLight" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9b25f"/><stop offset=".5" stop-color="#f6dc94"/><stop offset="1" stop-color="#c9a24d"/></linearGradient>
+      <radialGradient id="ccResin" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#fbeef0"/><stop offset="1" stop-color="#f1d3d8"/></radialGradient>
+      <radialGradient id="ccTray" cx=".45" cy=".35" r=".8"><stop offset="0" stop-color="#fffdf8"/><stop offset="1" stop-color="#efe3cc"/></radialGradient>
+    </defs>
+  </svg>
   <div class="cat-grid">
     <a href="#shop" class="cat" data-filter="jewellery">
-      <div class="cat-art art-blush"><span class="cat-ico" aria-hidden="true">🌸</span></div>
+      <div class="cat-art cat-a-jewel">
+        <svg class="cat-svg" viewBox="0 0 120 150" aria-hidden="true">
+          <path d="M10 4 Q60 78 110 4" fill="none" stroke="url(#ccGold)" stroke-width="1.6" stroke-dasharray="1.2 3.6" stroke-linecap="round"/>
+          <circle cx="60" cy="47" r="4.2" fill="none" stroke="url(#ccGold)" stroke-width="1.8"/>
+          <path d="M60 53 C80 66 88 82 88 98 A28 28 0 0 1 32 98 C32 82 40 66 60 53Z" fill="url(#ccResin)" stroke="url(#ccGold)" stroke-width="2.4"/>
+          <g transform="translate(60 98)" fill="#f2aab6" stroke="#d98a98" stroke-width=".6"><ellipse cy="-8.5" rx="4.6" ry="8" transform="rotate(0)"/><ellipse cy="-8.5" rx="4.6" ry="8" transform="rotate(72)"/><ellipse cy="-8.5" rx="4.6" ry="8" transform="rotate(144)"/><ellipse cy="-8.5" rx="4.6" ry="8" transform="rotate(216)"/><ellipse cy="-8.5" rx="4.6" ry="8" transform="rotate(288)"/><circle r="3.6" fill="url(#ccGoldLight)" stroke="none"/></g>
+          <path d="M44 86 q3 -6 8 -8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".9"/>
+          <g fill="url(#ccGoldLight)"><circle cx="45" cy="108" r="1.1"/><circle cx="76" cy="90" r="1.3"/><circle cx="72" cy="113" r=".9"/></g>
+        </svg>
+        <span class="cat-cta">Explore →</span>
+      </div>
       <h3>Resin Jewellery</h3><span>Pendants · Earrings · Jhumkas</span>
     </a>
     <a href="#shop" class="cat" data-filter="decor">
-      <div class="cat-art art-cream"><span class="cat-ico" aria-hidden="true">🌹</span></div>
+      <div class="cat-art cat-a-decor">
+        <svg class="cat-svg" viewBox="0 0 120 150" aria-hidden="true">
+          <ellipse cx="60" cy="96" rx="50" ry="25" fill="url(#ccTray)" stroke="url(#ccGold)" stroke-width="2.6"/>
+          <ellipse cx="60" cy="96" rx="42" ry="19" fill="none" stroke="url(#ccGold)" stroke-width=".8" opacity=".7"/>
+          <path d="M40 92 C34 82 40 74 50 78 C48 86 46 90 40 92Z" fill="#7f9c72"/>
+          <path d="M80 92 C86 82 80 74 70 78 C72 86 74 90 80 92Z" fill="#6d8c62"/>
+          <circle cx="60" cy="80" r="16" fill="#d64f66"/>
+          <path d="M60 80 m-5 0 a5 5 0 1 1 5 5 a8.5 8.5 0 1 1 -8.5 -8.5 a12 12 0 1 1 12 12" fill="none" stroke="#f7c9d0" stroke-width="1.5" stroke-linecap="round"/>
+          <g fill="url(#ccGoldLight)"><circle cx="30" cy="101" r="1.6"/><circle cx="88" cy="106" r="1.3"/><circle cx="95" cy="93" r="1"/><circle cx="38" cy="109" r="1"/><circle cx="76" cy="111" r="1.6"/></g>
+        </svg>
+        <span class="cat-cta">Explore →</span>
+      </div>
       <h3>Resin Décor</h3><span>Trays · Cake stands · Keychains</span>
     </a>
     <a href="#shop" class="cat" data-filter="gifts">
-      <div class="cat-art art-blush"><span class="cat-ico" aria-hidden="true">💐</span></div>
+      <div class="cat-art cat-a-gift">
+        <svg class="cat-svg" viewBox="0 0 120 150" aria-hidden="true">
+          <g stroke="#6d8c62" stroke-width="1.6" stroke-linecap="round"><path d="M44 52 L58 96"/><path d="M60 40 L60 96"/><path d="M77 54 L62 96"/><path d="M34 66 L56 96"/><path d="M87 68 L64 96"/></g>
+          <path d="M40 74 C30 70 30 60 36 58 C40 64 41 68 40 74Z" fill="#7f9c72"/><path d="M82 76 C92 72 92 62 86 60 C82 66 81 70 82 76Z" fill="#7f9c72"/>
+          <g transform="translate(44 50)" fill="#f2aab6" stroke="#d98a98" stroke-width=".5"><ellipse cy="-8.5" rx="4.6" ry="8.4" transform="rotate(0)"/><ellipse cy="-8.5" rx="4.6" ry="8.4" transform="rotate(72)"/><ellipse cy="-8.5" rx="4.6" ry="8.4" transform="rotate(144)"/><ellipse cy="-8.5" rx="4.6" ry="8.4" transform="rotate(216)"/><ellipse cy="-8.5" rx="4.6" ry="8.4" transform="rotate(288)"/><circle r="3.4" fill="url(#ccGoldLight)" stroke="none"/></g>
+          <g transform="translate(76 52) scale(.9)" fill="#d9c3ec" stroke="#b89ad6" stroke-width=".5"><ellipse cy="-8.5" rx="4.6" ry="8" transform="rotate(0)"/><ellipse cy="-8.5" rx="4.6" ry="8" transform="rotate(72)"/><ellipse cy="-8.5" rx="4.6" ry="8" transform="rotate(144)"/><ellipse cy="-8.5" rx="4.6" ry="8" transform="rotate(216)"/><ellipse cy="-8.5" rx="4.6" ry="8" transform="rotate(288)"/><circle r="3.4" fill="url(#ccGoldLight)" stroke="none"/></g>
+          <circle cx="60" cy="36" r="11" fill="#d64f66"/><path d="M60 36 m-3.5 0 a3.5 3.5 0 1 1 3.5 3.5 a6 6 0 1 1 -6 -6 a8.5 8.5 0 1 1 8.5 8.5" fill="none" stroke="#f7c9d0" stroke-width="1.2" stroke-linecap="round"/>
+          <circle cx="33" cy="64" r="5" fill="#fff" stroke="#e6d6c0"/><circle cx="88" cy="66" r="5" fill="#fff" stroke="#e6d6c0"/>
+          <path d="M36 84 L84 84 L66 136 L54 136 Z" fill="#f6e1dd" stroke="url(#ccGold)" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M36 84 L54 136" fill="none" stroke="#e9c8c2" stroke-width="1"/>
+          <g fill="none" stroke="url(#ccGold)" stroke-width="2" stroke-linejoin="round"><path d="M60 106 C50 98 44 104 50 110 C54 113 58 109 60 106Z"/><path d="M60 106 C70 98 76 104 70 110 C66 113 62 109 60 106Z"/><path d="M58 108 L52 122 M62 108 L68 122" stroke-linecap="round"/></g>
+        </svg>
+        <span class="cat-cta">Explore →</span>
+      </div>
       <h3>Bouquets &amp; Hampers</h3><span>Chocolates · Roses · Surprise boxes</span>
     </a>
     <a href="#shop" class="cat" data-filter="nikah">
-      <div class="cat-art cat-nikah"><span class="arabic big">نِكَاح</span></div>
+      <div class="cat-art cat-a-nikah">
+        <div class="cat-nikah-art" aria-hidden="true">
+          <svg class="cat-rings" viewBox="0 0 120 70">
+            <circle cx="48" cy="40" r="20" fill="none" stroke="url(#ccGoldLight)" stroke-width="4"/>
+            <circle cx="72" cy="40" r="20" fill="none" stroke="url(#ccGoldLight)" stroke-width="4"/>
+            <path d="M44 14 L48 8 L52 14 L48 19 Z" fill="#fffaf0" stroke="url(#ccGoldLight)" stroke-width="1.2"/>
+          </svg>
+          <span class="cat-arabic">نِكَاح</span>
+        </div>
+        <span class="cat-cta">Explore →</span>
+      </div>
       <h3>Nikah &amp; Wedding</h3><span>Certificates · Ring plates · Flower keepsakes</span>
     </a>
   </div>
@@ -159,31 +214,54 @@
 
 <!-- Shop -->
 <section class="section shop" id="shop">
-  <div class="section-head">
+  <div class="shop-top">
     <p class="eyebrow">Our Collection</p>
-    <h2>Handmade, <em>made to order</em></h2>
-    <p class="section-sub">Browse resin jewellery, resin décor, chocolate bouquets, gift hampers and Nikah keepsakes. Tap any product to personalise it.</p>
+    <h2 id="shopTitle">Shop All</h2>
+    <p class="section-sub" id="shopIntro">Handmade resin jewellery, resin décor, chocolate bouquets, gift hampers and Nikah keepsakes, made to order and delivered all over Pakistan.</p>
   </div>
-  <div class="shop-bar">
-    <div class="filters" id="filters">
+  <div class="shop-sticky">
+    <nav class="cat-links" id="filters" aria-label="Product categories">
       <button class="chip active" data-filter="all">All</button>
-      <button class="chip chip-sale" data-filter="sale" hidden>On Sale</button>
       <button class="chip" data-filter="jewellery">Resin Jewellery</button>
       <button class="chip" data-filter="decor">Resin Décor</button>
       <button class="chip" data-filter="gifts">Bouquets &amp; Hampers</button>
       <button class="chip" data-filter="nikah">Nikah &amp; Wedding</button>
+      <button class="chip chip-sale" data-filter="sale" hidden>On Sale ✦</button>
+      <button class="chip chip-saved" data-filter="saved" hidden>♡ Saved</button>
+    </nav>
+    <div class="shop-bar">
+      <button type="button" class="bar-btn" id="filterBtn" aria-expanded="false" aria-controls="filterPanel"><span>Filter</span> <b aria-hidden="true">+</b></button>
+      <span class="result-count" id="resultCount" aria-live="polite"></span>
+      <div class="bar-right">
+        <label class="sort-wrap"><span>Sort</span>
+          <select id="sortSelect" aria-label="Sort products">
+            <option value="featured">Featured</option>
+            <option value="low">Price: Low to High</option>
+            <option value="high">Price: High to Low</option>
+            <option value="off">Biggest discount</option>
+          </select>
+        </label>
+        <div class="density" role="group" aria-label="Product grid size">
+          <button type="button" data-cols="l" aria-label="Large photos"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="6.5" height="15"/><rect x="11" y="2.5" width="6.5" height="15"/></svg></button>
+          <button type="button" data-cols="m" aria-label="Medium photos"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="6.5" height="6.5"/><rect x="11" y="2.5" width="6.5" height="6.5"/><rect x="2.5" y="11" width="6.5" height="6.5"/><rect x="11" y="11" width="6.5" height="6.5"/></svg></button>
+          <button type="button" data-cols="s" aria-label="Small photos"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="4.4" height="4.4"/><rect x="7.8" y="2" width="4.4" height="4.4"/><rect x="13.6" y="2" width="4.4" height="4.4"/><rect x="2" y="7.8" width="4.4" height="4.4"/><rect x="7.8" y="7.8" width="4.4" height="4.4"/><rect x="13.6" y="7.8" width="4.4" height="4.4"/><rect x="2" y="13.6" width="4.4" height="4.4"/><rect x="7.8" y="13.6" width="4.4" height="4.4"/><rect x="13.6" y="13.6" width="4.4" height="4.4"/></svg></button>
+        </div>
+      </div>
     </div>
-    <div class="shop-tools">
-      <input type="search" id="searchInput" placeholder="Search products…" aria-label="Search products">
-      <select id="sortSelect" aria-label="Sort products">
-        <option value="featured">Featured</option>
-        <option value="low">Price: Low to High</option>
-        <option value="high">Price: High to Low</option>
-        <option value="off">Biggest discount</option>
-      </select>
+    <div class="filter-panel" id="filterPanel" hidden>
+      <div class="fp-group"><span class="fp-lbl">Search</span><input type="search" id="searchInput" placeholder="Search products…" aria-label="Search products"></div>
+      <div class="fp-group"><span class="fp-lbl">Price</span>
+        <div class="fp-opts" id="priceOpts">
+          <button type="button" class="opt active" data-price="all">Any price</button>
+          <button type="button" class="opt" data-price="u2">Under Rs 2,000</button>
+          <button type="button" class="opt" data-price="2to4">Rs 2,000 – 4,000</button>
+          <button type="button" class="opt" data-price="o4">Above Rs 4,000</button>
+        </div>
+      </div>
+      <div class="fp-foot"><button type="button" class="link-btn" id="clearFilters">Clear all</button><button type="button" class="btn btn-dark" id="applyFilters">Show products</button></div>
     </div>
   </div>
-  <div class="shop-results" id="productGrid" aria-busy="true" aria-live="polite"></div>
+  <div class="shop-results" id="productGrid" aria-busy="true"></div>
 </section>
 
 <!-- Custom order: share your idea -->
@@ -217,10 +295,7 @@
         </select>
       </div>
       <div class="field"><label class="lbl" for="ideaText">Your idea</label><textarea id="ideaText" rows="4" maxlength="800" placeholder="e.g. A resin tray with my nikah roses, our names in gold and the date"></textarea></div>
-      <div class="field-row">
-        <div class="field"><label class="lbl" for="ideaBudget">Budget <small>Optional</small></label><input type="text" id="ideaBudget" maxlength="30" placeholder="e.g. Rs 3,000"></div>
-        <div class="field"><label class="lbl" for="ideaDate">Needed by <small>Optional</small></label><input type="date" id="ideaDate"></div>
-      </div>
+      <div class="field"><label class="lbl" for="ideaDate">Needed by <small>Optional</small></label><input type="date" id="ideaDate"></div>
       <button type="submit" class="btn btn-wa full">Send my idea on WhatsApp</button>
       <p class="custom-note">We reply with design suggestions and a price estimate.</p>
     </form>
@@ -258,17 +333,35 @@
 </section>
 
 <!-- Reviews -->
-<section class="section reviews">
+<section class="section reviews" id="reviews">
   <div class="section-head">
     <p class="eyebrow">Customer Love</p>
     <h2>Words from our <em>customers</em></h2>
+    <p class="rv-summary" id="rvSummary"></p>
   </div>
-  <div class="review-grid">
-    <div class="review"><div class="stars">★★★★★</div><p>“The resin tray with my nikah roses is the most special thing in our home. Every petal is still perfect.”</p><b>— Sana, Lahore</b></div>
-    <div class="review"><div class="stars">★★★★★</div><p>“Ordered a chocolate bouquet for my best friend's birthday. Beautifully packed and delivered on time!”</p><b>— Hira, Karachi</b></div>
-    <div class="review"><div class="stars">★★★★★</div><p>“The flower earrings are even prettier in person. I get compliments every time I wear them.”</p><b>— Maryam, Islamabad</b></div>
+  <div class="rv-carousel" id="rvCarousel" hidden>
+    <button type="button" class="rv-nav rv-prev" aria-label="Previous review">‹</button>
+    <div class="rv-track" id="rvTrack" tabindex="0" aria-label="Customer reviews" aria-roledescription="carousel"></div>
+    <button type="button" class="rv-nav rv-next" aria-label="Next review">›</button>
   </div>
-  <p class="sample-note">Sample reviews for preview. Replace them with your real customer reviews before launch.</p>
+  <div class="rv-progress" id="rvProgress" hidden><span></span></div>
+  <p class="rv-empty" id="rvEmpty" hidden>Be the first to share your experience with Creative Creations.</p>
+  <div class="rv-cta"><button type="button" class="btn btn-dark" id="rvWriteBtn">✎ Write a review</button></div>
+  <p class="rv-thanks" id="rvThanks" role="status" hidden>Thank you! Your review has been sent. It will appear here after a quick check by our team.</p>
+  <form class="rv-form" id="rvForm" hidden novalidate>
+    <h3>Share your experience</h3>
+    <div class="field"><span class="lbl">Your rating</span><div class="rv-rate" id="rvRate" role="group" aria-label="Your rating"><button type="button" data-rate="1" aria-label="1 star">★</button><button type="button" data-rate="2" aria-label="2 stars">★</button><button type="button" data-rate="3" aria-label="3 stars">★</button><button type="button" data-rate="4" aria-label="4 stars">★</button><button type="button" data-rate="5" aria-label="5 stars">★</button></div></div>
+    <div class="field-row">
+      <div class="field"><label class="lbl" for="rvName">Your name</label><input type="text" id="rvName" maxlength="40" autocomplete="given-name" placeholder="e.g. Ayesha"></div>
+      <div class="field"><label class="lbl" for="rvCity">City <small>Optional</small></label><input type="text" id="rvCity" maxlength="40" autocomplete="address-level2" placeholder="e.g. Lahore"></div>
+    </div>
+    <div class="field"><label class="lbl" for="rvProduct">What did you buy? <small>Optional</small></label><select id="rvProduct"><option value="">Choose a product</option></select></div>
+    <div class="field"><label class="lbl" for="rvText">Your review</label><textarea id="rvText" rows="4" maxlength="600" placeholder="Tell others about your order, the quality and the delivery"></textarea></div>
+    <input type="text" id="rvWebsite" name="website" class="rv-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="rv-error" id="rvError" role="alert"></p>
+    <div class="rv-form-actions"><button type="button" class="link-btn" id="rvCancel">Cancel</button><button type="submit" class="btn btn-gold" id="rvSubmit">Submit review</button></div>
+    <p class="custom-note">Reviews appear on the site after a quick check by our team.</p>
+  </form>
 </section>
 
 <!-- FAQ -->
@@ -307,7 +400,7 @@
       <p>Resin jewellery, preserved-flower keepsakes, chocolate bouquets and Nikah certificates, handmade to order.</p>
     </div>
     <div><h4>Shop</h4><a href="#shop" data-filter="jewellery">Resin Jewellery</a><a href="#shop" data-filter="decor">Resin Décor</a><a href="#shop" data-filter="gifts">Bouquets &amp; Hampers</a><a href="#shop" data-filter="nikah">Nikah &amp; Wedding</a></div>
-    <div><h4>Help</h4><a href="#how">How to Order</a><a href="#custom">Custom Orders</a><a href="#faq">FAQ</a><a href="#how">Delivery all over Pakistan</a></div>
+    <div><h4>Help</h4><a href="#how">How to Order</a><a href="#custom">Custom Orders</a><a href="#reviews">Reviews</a><a href="#faq">FAQ</a><a href="#how">Delivery all over Pakistan</a></div>
     <div><h4>Contact</h4><a href="https://wa.me/923264029551" target="_blank" rel="noopener">WhatsApp: 0326 4029551</a><a href="https://www.instagram.com/by_creative_creations/" target="_blank" rel="noopener">Instagram: @by_creative_creations</a></div>
   </div>
   <p class="copyright">© 2026 Creative Creations. All rights reserved.</p>
@@ -349,7 +442,7 @@
   <div class="drawer-foot" id="drawerFoot">
     <div class="subtotal"><span>Subtotal</span><b id="subtotal">Rs 0</b></div>
     <button class="btn btn-gold full" onclick="checkout()">Checkout</button>
-    <p class="small">Cash on delivery · Bank transfer · Cards</p>
+    <p class="small">Cash on delivery · Bank transfer</p>
   </div>
 </aside>
 

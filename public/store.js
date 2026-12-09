@@ -6,7 +6,10 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
 };
 
-let state = { filter: "all", search: "", sort: "featured" };
+let state = { filter: "all", search: "", sort: "featured", price: "all" };
+let saved = new Set(store.get("cc_saved", []));       // ♡ favourites, kept on this device
+// Grid size: l / m / s. Default: 4 across on computers, 2 across on phones.
+let density = store.get("cc_density", null) || (matchMedia("(max-width: 560px)").matches ? "m" : "s");
 let current = null, config = {}, qty = 1, view = "design";
 let cart = store.get("cc_cart2", []);  // cleaned up once the catalogue has loaded
 let lang = store.get("cc_lang", "en");
@@ -49,8 +52,17 @@ const UR = {
   "Copy order details": "آرڈر کی تفصیل کاپی کریں", "Copied!": "کاپی ہو گیا!", "← Edit details": "→ تفصیل تبدیل کریں",
   "Subtotal": "ذیلی رقم", "Delivery": "ڈیلیوری", "Total": "کل رقم",
   "On Sale": "سیل", "Special Offers": "خاص آفرز", "Limited-time discounts on handmade favourites.": "ہاتھ سے بنی پسندیدہ چیزوں پر محدود وقت کی رعایت۔",
-  "View all": "سب دیکھیں", "products": "اشیاء", "← All categories": "→ تمام کیٹیگریز", "Save": "بچت", "OFF": "رعایت",
+  "View all": "سب دیکھیں", "products": "اشیاء", "product": "چیز", "← All categories": "→ تمام کیٹیگریز", "Save": "بچت", "OFF": "رعایت",
+  "out of 5": "میں سے 5", "reviews": "ریویوز", "review": "ریویو", "Choose a product": "چیز منتخب کریں",
+  "Please choose a star rating.": "براہ کرم ستاروں سے ریٹنگ دیں۔", "Please enter your name.": "براہ کرم اپنا نام لکھیں۔",
+  "Please write a few words about your order (at least 10 characters).": "براہ کرم اپنے آرڈر کے بارے میں چند الفاظ لکھیں (کم از کم 10 حروف)۔",
+  "Sending…": "بھیجا جا رہا ہے…", "Could not send your review. Please try again.": "ریویو نہیں بھیجا جا سکا۔ دوبارہ کوشش کریں۔",
   "results for": "نتائج برائے", "Clear search": "تلاش صاف کریں",
+  "Shop All": "تمام اشیاء", "Add to bag": "بیگ میں ڈالیں", "Personalise & order": "پرسنلائز کر کے آرڈر کریں", "Personalise": "پرسنلائز کریں",
+  "Save": "بچت", "Saved": "محفوظ", "Your saved favourites": "آپ کی پسندیدہ اشیاء", "Tap ♡ on any product to save it here.": "کسی بھی چیز پر ♡ دبا کر اسے یہاں محفوظ کریں۔",
+  "Save for later": "بعد کے لیے محفوظ کریں", "item": "چیز", "items": "اشیاء", "Showing": "دکھائی جا رہی ہیں",
+  "Handmade resin jewellery, resin décor, chocolate bouquets, gift hampers and Nikah keepsakes, made to order and delivered all over Pakistan.":
+    "ہاتھ سے بنی ریزن جیولری، ریزن ڈیکور، چاکلیٹ بکے، گفٹ ہیمپرز اور نکاح کی یادگاریں، آرڈر پر تیار اور پورے پاکستان میں ڈیلیوری۔",
   "WhatsApp will open with your order ready to send. We'll reply with your design proof and confirmation.": "واٹس ایپ پر آپ کا آرڈر تیار ہو گا، بس بھیج دیں۔ ہم ڈیزائن پروف اور تصدیق کے ساتھ جواب دیں گے۔",
 };
 const t = s => lang === "ur" ? (UR[s] || s) : s;
@@ -82,7 +94,7 @@ const catIntro = c => lang === "ur" ? CAT_INFO[c].ur : CAT_INFO[c].en;
 // Static page text: [selector, Urdu HTML for each match in order] (null = keep English)
 const UR_STATIC = [
   [".announce-track", [`<span>✦ پورے پاکستان میں ڈیلیوری</span><span>✦ اصلی پھولوں اور ریزن سے ہاتھ سے تیار</span><span>✦ کسٹم آرڈرز قبول کیے جاتے ہیں</span><span>✦ واٹس ایپ پر آرڈر کریں: 0326 4029551</span>`]],
-  ["#nav a", ["تمام اشیاء", "ریزن جیولری", "ریزن ڈیکور", "بکے اور ہیمپرز", "نکاح اور شادی", "کسٹم آرڈر", "ہماری کہانی"]],
+  ["#nav a", ["تمام اشیاء", "ریزن جیولری", "ریزن ڈیکور", "بکے اور ہیمپرز", "نکاح اور شادی", "کسٹم آرڈر", "ہماری کہانی", "واٹس ایپ: 0326 4029551"]],
   [".custom .eyebrow", ["کسٹم آرڈر · خاص آپ کے لیے"]],
   [".custom h2", ["کوئی آئیڈیا ہے؟ <em>ہم اسے خوبصورت بنائیں گے۔</em>"]],
   [".custom-lead", ["کوئی ایسا پرسنلائزڈ تحفہ چاہیے جو ہماری شاپ میں نہیں؟ ہمیں اپنا آئیڈیا بتائیں: نام، تاریخ، پسندیدہ پھول، رنگ یا کوئی تصویر جو آپ کو پسند ہو۔ ہم بتائیں گے کہ اسے اور خوبصورت کیسے بنایا جائے، اور بنانے سے پہلے قیمت کا اندازہ بھیجیں گے۔"]],
@@ -90,10 +102,17 @@ const UR_STATIC = [
   [".custom-points small", ["یہاں لکھیں، یا واٹس ایپ پر تصویر یا اسکرین شاٹ بھیجیں۔", "پھول، رنگ، نام اور فنشنگ کے آئیڈیاز ہماری ٹیم سے۔", "کام شروع ہونے سے پہلے قیمت معلوم ہو گی۔ آپ کی منظوری کے بغیر کچھ نہیں بنے گا۔"]],
   [".custom-tags span", ["نام والی جیولری", "ریزن آرٹ", "نکاح کی یادگاریں", "شادی کے پھول محفوظ کروائیں", "سالگرہ سرپرائز", "شادی کی سالگرہ کے تحفے", "عید کے تحفے", "چاکلیٹ بکے", "دلہن کے تحفے", "اس کے اور اُس کے لیے تحفے"]],
   [".custom-card h3", ["اپنا آئیڈیا بتائیں"]],
-  ["#ideaForm label.lbl", ["آپ کا نام", "موقع", "آپ کا آئیڈیا", "بجٹ <small>اختیاری</small>", "کب تک چاہیے <small>اختیاری</small>"]],
+  ["#ideaForm label.lbl", ["آپ کا نام", "موقع", "آپ کا آئیڈیا", "کب تک چاہیے <small>اختیاری</small>"]],
   ["#ideaOccasion option", ["نکاح / شادی", "سالگرہ", "شادی کی سالگرہ", "عید", "منگنی / مہندی", "بس یونہی", "کچھ اور"]],
   ["#ideaForm .btn", ["اپنا آئیڈیا واٹس ایپ پر بھیجیں"]],
-  [".custom-note", ["ہم ڈیزائن کے مشوروں اور قیمت کے اندازے کے ساتھ جواب دیں گے۔"]],
+  [".custom-note", ["ہم ڈیزائن کے مشوروں اور قیمت کے اندازے کے ساتھ جواب دیں گے۔", "ہماری ٹیم کے چیک کرنے کے بعد ریویوز سائٹ پر نظر آتے ہیں۔"]],
+  ["#rvEmpty", ["کریئیٹو کریئیشنز کے بارے میں اپنا تجربہ سب سے پہلے شیئر کریں۔"]],
+  ["#rvWriteBtn", ["✎ ریویو لکھیں"]],
+  ["#rvThanks", ["شکریہ! آپ کا ریویو بھیج دیا گیا ہے۔ ہماری ٹیم کے چیک کرنے کے بعد یہاں نظر آئے گا۔"]],
+  [".rv-form h3", ["اپنا تجربہ شیئر کریں"]],
+  ["#rvForm .lbl", ["آپ کی ریٹنگ", "آپ کا نام", "شہر <small>اختیاری</small>", "آپ نے کیا خریدا؟ <small>اختیاری</small>", "آپ کا ریویو"]],
+  ["#rvCancel", ["منسوخ"]],
+  ["#rvSubmit", ["ریویو بھیجیں"]],
   [".hero .eyebrow", ["پاکستان میں ہاتھ سے بنی ریزن جیولری اور کسٹم تحفے"]],
   [".hero .h1-main", ["اصلی پھول،<br><em>ہمیشہ کے لیے محفوظ۔</em>"]],
   [".hero-sub", ["اصلی پھولوں والی ریزن جیولری اور یادگاریں، چاکلیٹ بکے، سرپرائز باکس اور خاص نکاح نامے: آرڈر پر ہاتھ سے تیار، پورے پاکستان میں ڈیلیوری۔"]],
@@ -108,10 +127,15 @@ const UR_STATIC = [
   [".categories .eyebrow", ["کیٹیگری کے لحاظ سے خریدیں"]],
   [".categories h2", ["ہر <em>خوبصورت لمحے</em> کے لیے کچھ خاص"]],
   [".cat h3", ["ریزن جیولری", "ریزن ڈیکور", "بکے اور ہیمپرز", "نکاح اور شادی"]],
+  [".cat-cta", ["دیکھیں ←", "دیکھیں ←", "دیکھیں ←", "دیکھیں ←"]],
   [".cat > span", ["پینڈنٹ · جھمکے · بالیاں", "ٹرے · کیک اسٹینڈ · کی چین", "چاکلیٹ · گلاب · سرپرائز باکس", "نکاح نامے · رنگ پلیٹ · پھولوں کی یادگار"]],
   [".shop .eyebrow", ["ہماری کلیکشن"]],
-  [".shop h2", ["ہاتھ سے تیار، <em>آرڈر پر</em>"]],
-  [".shop .section-sub", ["ریزن جیولری، ریزن ڈیکور، چاکلیٹ بکے، گفٹ ہیمپرز اور نکاح کی یادگاریں دیکھیں۔ کسی بھی چیز پر ٹیپ کر کے اسے اپنی پسند کے مطابق بنائیں۔"]],
+  ["#filterBtn span", ["فلٹر"]],
+  [".sort-wrap > span", ["ترتیب"]],
+  [".fp-lbl", ["تلاش", "قیمت"]],
+  ["#priceOpts .opt", ["کوئی بھی قیمت", "2,000 روپے سے کم", "2,000 – 4,000 روپے", "4,000 روپے سے زیادہ"]],
+  ["#clearFilters", ["سب صاف کریں"]],
+  ["#applyFilters", ["اشیاء دکھائیں"]],
   [".faq .eyebrow", ["سوال و جواب"]],
   [".faq h2", ["اکثر پوچھے جانے والے <em>سوالات</em>"]],
   [".faq summary", ["کیا آپ پورے پاکستان میں ریزن جیولری اور تحفے ڈیلیور کرتے ہیں؟", "میں آرڈر کی ادائیگی کیسے کر سکتا/سکتی ہوں؟",
@@ -123,7 +147,7 @@ const UR_STATIC = [
     "جی ہاں۔ \"شادی کے پھول محفوظ کروائیں\" منتخب کریں، ہم واٹس ایپ پر آپ کے پھولوں کے پک اپ یا کورئیر کا انتظام کریں گے۔ آپ کے نکاح، بارات یا دلہن کے گلدستے کے پھول ریزن پیپر ویٹ، ٹرے یا نیم پلیٹ بن سکتے ہیں جو عمر بھر رہیں۔",
     "ڈیجیٹل نکاح نامہ ہائی ریزولوشن PDF کی صورت میں 48 گھنٹوں میں آپ کے واٹس ایپ پر بھیجا جاتا ہے، کہیں بھی پرنٹ کے لیے تیار۔ فریم شدہ اور بغیر فریم پرنٹ شدہ نکاح نامے بھی دستیاب ہیں۔",
     "جی ہاں۔ ہمارے پینڈنٹ، جھمکے، ٹرے اور پیپر ویٹ اصلی محفوظ کیے گئے پھولوں اور پتیوں سے ہاتھ سے بنائے جاتے ہیں، اس لیے ہر چیز منفرد ہوتی ہے۔"]],
-  ["#filters .chip", ["سب", "سیل", "ریزن جیولری", "ریزن ڈیکور", "بکے اور ہیمپرز", "نکاح اور شادی"]],
+  ["#filters .chip", ["سب", "ریزن جیولری", "ریزن ڈیکور", "بکے اور ہیمپرز", "نکاح اور شادی", "سیل ✦", "♡ محفوظ"]],
   ["#sortSelect option", ["نمایاں", "قیمت: کم سے زیادہ", "قیمت: زیادہ سے کم", "سب سے زیادہ رعایت"]],
   [".how .eyebrow", ["طریقہ کار"]],
   [".how h2", ["تین آسان <em>مراحل</em> میں آپ کا آرڈر"]],
@@ -138,14 +162,13 @@ const UR_STATIC = [
   [".story-text .btn", ["پرسنلائز کرنا شروع کریں"]],
   [".reviews .eyebrow", ["گاہکوں کی محبت"]],
   [".reviews h2", ["ہمارے <em>گاہکوں</em> کی رائے"]],
-  [".sample-note", ["پریویو کے لیے نمونے کے ریویوز۔ لانچ سے پہلے اصل گاہکوں کے ریویوز لگائیں۔"]],
   [".newsletter h2", ["ہماری تازہ <em>تخلیقات</em> دیکھیں"]],
   [".newsletter > p", ["ہر ہفتے انسٹاگرام پر نئی چیزیں۔ کسٹم آرڈر کے لیے واٹس ایپ پر میسج کریں۔"]],
   [".band-ctas a", ["انسٹاگرام @by_creative_creations", "واٹس ایپ 0326 4029551"]],
   [".footer-grid > div:first-child p", ["ریزن جیولری، پھولوں کی یادگاریں، چاکلیٹ بکے اور نکاح نامے، آرڈر پر ہاتھ سے تیار۔"]],
   [".footer h4", ["خریداری", "مدد", "رابطہ"]],
   [".footer-grid > div:nth-child(2) a", ["ریزن جیولری", "ریزن ڈیکور", "بکے اور ہیمپرز", "نکاح اور شادی"]],
-  [".footer-grid > div:nth-child(3) a", ["آرڈر کیسے کریں", "کسٹم آرڈرز", "عام سوالات", "پورے پاکستان میں ڈیلیوری"]],
+  [".footer-grid > div:nth-child(3) a", ["آرڈر کیسے کریں", "کسٹم آرڈرز", "ریویوز", "عام سوالات", "پورے پاکستان میں ڈیلیوری"]],
   [".footer-grid > div:nth-child(4) a", ["واٹس ایپ: 0326 4029551", "انسٹاگرام: @by_creative_creations"]],
   [".copyright", ["© 2026 کریئیٹو کریئیشنز۔ جملہ حقوق محفوظ ہیں۔"]],
   [".qty-row .btn", ["بیگ میں شامل کریں"]],
@@ -156,7 +179,8 @@ const UR_STATIC = [
   [".drawer-foot .small", ["کیش آن ڈیلیوری · بینک ٹرانسفر"]],
 ];
 const UR_PLACEHOLDERS = { "#searchInput": "مصنوعات تلاش کریں…", "#ideaName": "مثلاً عائشہ",
-  "#ideaText": "مثلاً میرے نکاح کے گلابوں والی ریزن ٹرے، ہمارے نام سنہری حروف میں اور تاریخ", "#ideaBudget": "مثلاً 3,000 روپے" };
+  "#ideaText": "مثلاً میرے نکاح کے گلابوں والی ریزن ٹرے، ہمارے نام سنہری حروف میں اور تاریخ",
+  "#rvName": "مثلاً عائشہ", "#rvCity": "مثلاً لاہور", "#rvText": "اپنے آرڈر، کوالٹی اور ڈیلیوری کے بارے میں بتائیں" };
 
 function applyLang() {
   const ur = lang === "ur";
@@ -173,7 +197,7 @@ function applyLang() {
     if (el.dataset.enPh === undefined) el.dataset.enPh = el.placeholder;
     el.placeholder = ur ? txt : el.dataset.enPh;
   });
-  renderGrid(); renderCart();
+  renderGrid(); renderCart(); renderReviews();
 }
 function toggleLang() { lang = lang === "ur" ? "en" : "ur"; store.set("cc_lang", lang); closeAll(); applyLang(); }
 
@@ -249,82 +273,264 @@ const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;"
 const stars = r => "★".repeat(Math.round(r)) + "☆".repeat(5 - Math.round(r));
 
 /* ---------- Product grid ---------- */
-// "All" shows one section per category (plus Special Offers); a category, "On Sale" or a search shows one grid.
+// Image-first grid. Hover (or the + button on phones) shows quick options and "Add to bag".
+const PRICE_RANGES = { all: () => true, u2: p => p.price < 2000, "2to4": p => p.price >= 2000 && p.price <= 4000, o4: p => p.price > 4000 };
+// Products that can go straight into the bag: no name/date that the customer must type.
+const quickable = p => p.type === "photo" && !(p.fields || []).some(fd => fd.kind === "text" && !fd.hint);
+const firstOpts = p => (p.fields || []).find(fd => fd.kind === "opts" && fd.choices.length > 1);
+
 function card(p) {
-  const off = offPct(p), pics = photos(p);
-  return `<article class="product reveal" data-id="${p.id}" tabindex="0" aria-label="${esc(pname(p))}, ${fmt(p.price)}">
+  const off = offPct(p), pics = photos(p), quick = quickable(p), fo = quick && firstOpts(p);
+  const isSaved = saved.has(p.id);
+  return `<article class="product" data-id="${p.id}" tabindex="0" aria-label="${esc(pname(p))}, ${fmt(p.price)}">
       <div class="p-img ${bgClass(p)}" style="${bgStyle(p)}">
-        ${p.badge ? `<span class="badge ${p.badge === "Sale" ? "sale" : ""}">${esc(p.badge)}</span>` : ""}
-        ${off ? `<span class="off-tag">-${off}%</span>` : ""}
-        ${pics.length ? `<img class="p-photo" src="${esc(pics[0])}" alt="${esc(pname(p))}, ${esc(t(CATS[p.cat]))} by Creative Creations" loading="lazy">` : `<div class="inner">${art(p)}</div>`}
-        <span class="quick" aria-hidden="true">${t("Personalise ✦")}</span>
+        <div class="p-tags">${p.badge ? `<span class="badge ${p.badge === "Sale" ? "sale" : ""}">${esc(p.badge)}</span>` : ""}${off ? `<span class="off-tag">-${off}%</span>` : ""}</div>
+        <button type="button" class="fav ${isSaved ? "on" : ""}" data-fav="${p.id}" aria-pressed="${isSaved}" aria-label="${t("Save for later")}">${isSaved ? "♥" : "♡"}</button>
+        ${pics.length ? `<img class="p-photo" src="${esc(pics[0])}" alt="${esc(pname(p))}, ${esc(t(CATS[p.cat]))} by Creative Creations" loading="lazy">`
+          + (pics[1] ? `<img class="p-photo p-photo2" src="${esc(pics[1])}" alt="" loading="lazy">` : "") : `<div class="inner">${art(p)}</div>`}
+        <div class="p-quick">
+          ${fo ? `<div class="pq-opts" role="group" aria-label="${esc(t(fo.label))}">${fo.choices.slice(0, 4).map(([v, l], i) =>
+            `<button type="button" class="${i === 0 ? "on" : ""}" data-pick="${esc(fo.k)}" data-val="${esc(v)}">${esc(t(l))}</button>`).join("")}</div>` : ""}
+          <div class="pq-actions">${quick
+            ? `<button type="button" class="pq-add" data-add="${p.id}">${t("Add to bag")}</button><button type="button" class="pq-more" data-open="${p.id}">${t("Personalise")}</button>`
+            : `<button type="button" class="pq-add" data-open="${p.id}">${t("Personalise & order")}</button>`}</div>
+        </div>
+        <button type="button" class="p-plus" ${quick ? `data-add="${p.id}"` : `data-open="${p.id}"`} aria-label="${quick ? t("Add to bag") : t("Personalise & order")}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/><path d="M12 11v5M9.5 13.5h5"/></svg></button>
       </div>
       <div class="p-info">
-        <span class="p-cat">${esc(t(CATS[p.cat]))}</span>
         <h3>${esc(pname(p))}</h3>
-        <div class="p-meta">
-          <span class="p-price"><b>${fmt(p.price)}</b>${p.was ? `<s>${fmt(p.was)}</s>` : ""}</span>
-          ${off ? `<span class="p-save">${t("Save")} ${fmt(p.was - p.price)}</span>` : `<span class="p-tag">${t("Handmade to order")}</span>`}
-        </div>
+        <span class="p-cat">${esc(t(CATS[p.cat]))}</span>
+        <div class="p-price"><b>${fmt(p.price)}</b>${p.was ? `<s>${fmt(p.was)}</s><span class="p-save">${t("Save")} ${fmt(p.was - p.price)}</span>` : ""}</div>
       </div>
     </article>`;
 }
-function block(key, title, intro, items, ico, limit) {
-  const shown = limit ? items.slice(0, limit) : items;
-  return `<section class="cat-block ${key === "sale" ? "cat-block-sale" : ""}" aria-labelledby="sec-${key}">
-    <div class="cat-block-head">
-      <span class="cat-block-ico" aria-hidden="true">${ico}</span>
-      <div class="cat-block-text">
-        <h3 id="sec-${key}">${esc(title)} <small>${items.length} ${t("products")}</small></h3>
-        <p>${esc(intro)}</p>
-      </div>
-      ${limit ? `<button type="button" class="see-all" data-filter="${key}">${t("View all")} →</button>` : ""}
-    </div>
-    <div class="product-grid">${shown.map(card).join("")}</div>
-  </section>`;
-}
+
 function renderGrid() {
   const q = state.search.trim().toLowerCase();
   const visible = PRODUCTS.filter(p => !p.hidden);
   const sale = visible.filter(offPct);
   document.querySelector(".chip-sale").hidden = !sale.length;
-  if (state.filter === "sale" && !sale.length) state.filter = "all";
-  const sorted = list => {
-    if (state.sort === "low") list.sort((a, b) => a.price - b.price);
-    if (state.sort === "high") list.sort((a, b) => b.price - a.price);
-    if (state.sort === "off") list.sort((a, b) => offPct(b) - offPct(a));
-    return list;
-  };
+  document.querySelector(".chip-saved").hidden = !saved.size && state.filter !== "saved";
+  if (state.filter === "sale" && !sale.length) setFilter("all", false);
+
+  const inFilter = p => state.filter === "all" ? true : state.filter === "sale" ? offPct(p) > 0 : state.filter === "saved" ? saved.has(p.id) : p.cat === state.filter;
+  const matches = p => !q || [p.name, p.ur, p.desc, p.descUr, CATS[p.cat], t(CATS[p.cat]), p.badge].some(x => (x || "").toLowerCase().includes(q));
+  const order = p => CAT_ORDER.indexOf(p.cat);
+  const list = visible.filter(p => inFilter(p) && matches(p) && PRICE_RANGES[state.price](p))
+    .sort((a, b) => state.sort === "low" ? a.price - b.price : state.sort === "high" ? b.price - a.price
+      : state.sort === "off" ? offPct(b) - offPct(a) : order(a) - order(b));
+
+  // Heading & intro for the chosen category (also helps Google understand the page)
+  const title = q ? `${t("results for")} “${state.search.trim()}”` : state.filter === "all" ? t("Shop All") : state.filter === "sale" ? t("Special Offers")
+    : state.filter === "saved" ? t("Your saved favourites") : t(CATS[state.filter]);
+  const intro = state.filter === "sale" ? t("Limited-time discounts on handmade favourites.") : state.filter === "saved" ? t("Tap ♡ on any product to save it here.")
+    : CAT_INFO[state.filter] ? catIntro(state.filter)
+    : t("Handmade resin jewellery, resin décor, chocolate bouquets, gift hampers and Nikah keepsakes, made to order and delivered all over Pakistan.");
+  document.getElementById("shopTitle").textContent = title;
+  document.getElementById("shopIntro").textContent = intro;
+  document.getElementById("resultCount").textContent = `${list.length} ${t(list.length === 1 ? "item" : "items")}`;
+  const active = (q ? 1 : 0) + (state.price !== "all" ? 1 : 0);
+  document.querySelector("#filterBtn b").textContent = active ? `(${active})` : (document.getElementById("filterPanel").hidden ? "+" : "−");
+
   const grid = document.getElementById("productGrid");
-  let h;
-  if (state.filter === "all" && !q) {
-    h = (sale.length ? block("sale", t("Special Offers"), t("Limited-time discounts on handmade favourites."), sorted([...sale]), "🏷️", 4) : "") +
-      CAT_ORDER.map(c => [c, sorted(visible.filter(p => p.cat === c))]).filter(([, l]) => l.length)
-        .map(([c, l]) => block(c, t(CATS[c]), catIntro(c), l, CAT_INFO[c].ico, 4)).join("");
-  } else {
-    const list = sorted(visible.filter(p => (state.filter === "all" || (state.filter === "sale" ? offPct(p) : p.cat === state.filter)) &&
-      (!q || [p.name, p.ur, p.desc, p.descUr, CATS[p.cat], t(CATS[p.cat]), p.badge].some(x => (x || "").toLowerCase().includes(q)))));
-    const head = q
-      ? `<div class="results-head"><p>${list.length} ${t("results for")} “${esc(state.search.trim())}”</p><button type="button" class="see-all" data-clear>${t("Clear search")}</button></div>`
-      : state.filter === "sale"
-        ? `<div class="results-head"><div><h3>🏷️ ${t("Special Offers")}</h3><p>${t("Limited-time discounts on handmade favourites.")}</p></div><button type="button" class="see-all" data-filter="all">${t("← All categories")}</button></div>`
-        : state.filter !== "all"
-          ? `<div class="results-head"><div><h3>${CAT_INFO[state.filter].ico} ${esc(t(CATS[state.filter]))}</h3><p>${esc(catIntro(state.filter))}</p></div><button type="button" class="see-all" data-filter="all">${t("← All categories")}</button></div>`
-          : "";
-    h = head + (list.length ? `<div class="product-grid">${list.map(card).join("")}</div>` : `<p class="empty">${t("No products match your search.")}</p>`);
-  }
-  grid.innerHTML = h;
-  observeReveal();
+  grid.innerHTML = list.length
+    ? `<div class="product-grid d-${density}">${list.map(card).join("")}</div>`
+    : `<div class="empty"><p>${t(state.filter === "saved" ? "Tap ♡ on any product to save it here." : "No products match your search.")}</p>
+       ${q || state.price !== "all" ? `<button type="button" class="see-all" data-clear>${t("Clear search")}</button>` : ""}</div>`;
+  document.querySelectorAll(".density [data-cols]").forEach(b => b.setAttribute("aria-pressed", b.dataset.cols === density));
 }
-document.getElementById("productGrid").addEventListener("click", e => {
-  const f = e.target.closest("[data-filter]"), clear = e.target.closest("[data-clear]"), prod = e.target.closest(".product");
-  if (f) { setFilter(f.dataset.filter); document.getElementById("shop").scrollIntoView({ behavior: "smooth" }); }
-  else if (clear) { state.search = ""; document.getElementById("searchInput").value = ""; renderGrid(); }
-  else if (prod) openProduct(Number(prod.dataset.id));
+
+function quickAdd(id, picks = {}) {
+  current = PRODUCTS.find(p => p.id === id);
+  config = { ...current.def };
+  (current.fields || []).forEach(fd => { if (fd.kind === "opts" && !config[fd.k]) config[fd.k] = fd.choices[0][0]; });
+  Object.assign(config, picks);
+  qty = 1;
+  cart.push({ id, config: { ...config }, qty: 1, price: unitPrice(), gift: false });
+  save();
+  toast(`✦ ${pname(current)} ${t("added to your bag")}`);
+  const cc = document.getElementById("cartCount");
+  cc.classList.remove("bump"); void cc.offsetWidth; cc.classList.add("bump");
+  setTimeout(openCart, 500);
+}
+function toggleSaved(id, btn) {
+  saved.has(id) ? saved.delete(id) : saved.add(id);
+  store.set("cc_saved", [...saved]);
+  if (state.filter === "saved") return renderGrid();
+  const on = saved.has(id);
+  btn.classList.toggle("on", on); btn.textContent = on ? "♥" : "♡"; btn.setAttribute("aria-pressed", on);
+  document.querySelector(".chip-saved").hidden = !saved.size;
+}
+
+const gridEl = document.getElementById("productGrid");
+gridEl.addEventListener("click", e => {
+  const el = e.target.closest("[data-fav], [data-pick], [data-add], [data-open], [data-clear], .product");
+  if (!el) return;
+  if (el.dataset.fav) return toggleSaved(Number(el.dataset.fav), el);
+  if (el.dataset.pick) {
+    el.parentElement.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === el));
+    return;
+  }
+  if (el.dataset.add) {
+    const card = el.closest(".product"), picks = {};
+    card.querySelectorAll(".pq-opts .on").forEach(b => { picks[b.dataset.pick] = b.dataset.val; });
+    return quickAdd(Number(el.dataset.add), picks);
+  }
+  if (el.dataset.open) return openProduct(Number(el.dataset.open));
+  if (el.hasAttribute("data-clear")) return clearFilters();
+  openProduct(Number(el.dataset.id));
 });
-document.getElementById("productGrid").addEventListener("keydown", e => {
-  const prod = e.target.closest(".product");
-  if (prod && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openProduct(Number(prod.dataset.id)); }
+gridEl.addEventListener("keydown", e => {
+  if (e.target.classList.contains("product") && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openProduct(Number(e.target.dataset.id)); }
+});
+
+/* ---------- Filter, sort & grid size ---------- */
+function toggleFilterPanel(open) {
+  const panel = document.getElementById("filterPanel");
+  panel.hidden = open === undefined ? !panel.hidden : !open;
+  document.getElementById("filterBtn").setAttribute("aria-expanded", !panel.hidden);
+  renderGrid();
+}
+function clearFilters() {
+  state.search = ""; state.price = "all";
+  document.getElementById("searchInput").value = "";
+  document.querySelectorAll("#priceOpts .opt").forEach(b => b.classList.toggle("active", b.dataset.price === "all"));
+  renderGrid();
+}
+function openSearch() {
+  document.getElementById("shop").scrollIntoView({ behavior: "smooth" });
+  toggleFilterPanel(true);
+  setTimeout(() => document.getElementById("searchInput").focus(), 350);
+}
+document.getElementById("filterBtn").addEventListener("click", () => toggleFilterPanel());
+document.getElementById("applyFilters").addEventListener("click", () => { toggleFilterPanel(false); document.getElementById("shop").scrollIntoView({ behavior: "smooth" }); });
+document.getElementById("clearFilters").addEventListener("click", clearFilters);
+document.getElementById("priceOpts").addEventListener("click", e => {
+  const b = e.target.closest("[data-price]"); if (!b) return;
+  state.price = b.dataset.price;
+  document.querySelectorAll("#priceOpts .opt").forEach(x => x.classList.toggle("active", x === b));
+  renderGrid();
+});
+document.querySelector(".density").addEventListener("click", e => {
+  const b = e.target.closest("[data-cols]"); if (!b) return;
+  density = b.dataset.cols; store.set("cc_density", density); renderGrid();
+});
+document.addEventListener("click", e => {   // close the filter panel when tapping elsewhere
+  const panel = document.getElementById("filterPanel");
+  if (!panel.hidden && !e.target.closest("#filterPanel, #filterBtn, .header")) toggleFilterPanel(false);
+});
+
+/* ---------- Customer reviews: auto-sliding carousel + "Write a review" ---------- */
+let reviews = [], rvTimer = null, rvPausedUntil = 0, rvRating = 0;
+const rvTrack = document.getElementById("rvTrack");
+const fmtMonth = d => new Date(d).toLocaleDateString(lang === "ur" ? "ur-PK" : "en-GB", { month: "short", year: "numeric" });
+
+async function loadReviews() {
+  try { const res = await fetch("/api/reviews"); if (res.ok) reviews = (await res.json()).reviews || []; } catch { /* offline: no reviews */ }
+  renderReviews();
+}
+function renderReviews() {
+  const has = reviews.length > 0;
+  document.getElementById("rvCarousel").hidden = !has;
+  document.getElementById("rvProgress").hidden = !has;
+  document.getElementById("rvEmpty").hidden = has;
+  const sum = document.getElementById("rvSummary");
+  if (has) {
+    const avg = reviews.reduce((a, r) => a + r.rating, 0) / reviews.length;
+    sum.innerHTML = `<span class="rv-stars" aria-hidden="true">${stars(avg)}</span> <b>${avg.toFixed(1)}</b> ${t("out of 5")} · ${reviews.length} ${t(reviews.length === 1 ? "review" : "reviews")}`;
+  } else sum.textContent = "";
+  rvTrack.innerHTML = reviews.map((r, i) => {
+    const p = r.product && PRODUCTS.find(x => x.id === r.product);
+    return `<figure class="rv-card" role="group" aria-label="${i + 1} / ${reviews.length}">
+      <div class="rv-stars" aria-label="${r.rating} / 5">${stars(r.rating)}</div>
+      <blockquote dir="auto">“${esc(r.text)}”</blockquote>
+      <figcaption><span class="rv-avatar" aria-hidden="true">${esc([...r.name][0] || "✦").toUpperCase()}</span>
+        <span><b dir="auto">${esc(r.name)}</b>${r.city ? `<small dir="auto">${esc(r.city)}</small>` : ""}
+        ${p ? `<small class="rv-prod">${esc(pname(p))}</small>` : ""}</span>
+        <time datetime="${esc(r.date)}">${fmtMonth(r.date)}</time></figcaption>
+    </figure>`;
+  }).join("");
+  rvTrack.scrollLeft = 0; rvProgress();
+  // product list for the form
+  const sel = document.getElementById("rvProduct"), keep = sel.value;
+  sel.innerHTML = `<option value="">${t("Choose a product")}</option>` +
+    PRODUCTS.filter(p => !p.hidden).map(p => `<option value="${p.id}">${esc(pname(p))}</option>`).join("");
+  sel.value = keep;
+  startReviewAuto();
+}
+function rvStep(dir) {
+  const card = rvTrack.querySelector(".rv-card"); if (!card) return;
+  const gap = parseFloat(getComputedStyle(rvTrack).columnGap) || 0;
+  const max = rvTrack.scrollWidth - rvTrack.clientWidth;
+  let left = rvTrack.scrollLeft + dir * (card.offsetWidth + gap);
+  if (dir > 0 && rvTrack.scrollLeft >= max - 4) left = 0;          // after the last review, start again
+  if (dir < 0 && rvTrack.scrollLeft <= 4) left = max;
+  rvTrack.scrollTo({ left, behavior: "smooth" });
+}
+function rvProgress() {
+  const bar = document.querySelector("#rvProgress span"); if (!bar) return;
+  const w = rvTrack.scrollWidth ? (rvTrack.scrollLeft + rvTrack.clientWidth) / rvTrack.scrollWidth : 1;
+  bar.style.width = Math.min(100, w * 100) + "%";
+}
+function startReviewAuto() {
+  clearInterval(rvTimer);
+  if (reviews.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  rvTimer = setInterval(() => {
+    const r = rvTrack.getBoundingClientRect();
+    const onScreen = r.bottom > 0 && r.top < innerHeight;
+    if (onScreen && !document.hidden && Date.now() > rvPausedUntil && !rvTrack.matches(":hover")) rvStep(1);
+  }, 4500);
+}
+const rvPause = (ms = 8000) => { rvPausedUntil = Date.now() + ms; };
+document.querySelector(".rv-prev").addEventListener("click", () => { rvPause(); rvStep(-1); });
+document.querySelector(".rv-next").addEventListener("click", () => { rvPause(); rvStep(1); });
+rvTrack.addEventListener("scroll", rvProgress, { passive: true });
+rvTrack.addEventListener("touchstart", () => rvPause(), { passive: true });
+rvTrack.addEventListener("focusin", () => rvPause(15000));
+rvTrack.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") { rvPause(); rvStep(1); }
+  if (e.key === "ArrowLeft") { rvPause(); rvStep(-1); }
+});
+
+// Write a review
+function setRating(n) {
+  rvRating = n;
+  document.querySelectorAll("#rvRate [data-rate]").forEach(b => { b.classList.toggle("on", Number(b.dataset.rate) <= n); b.setAttribute("aria-pressed", Number(b.dataset.rate) === n); });
+}
+document.getElementById("rvRate").addEventListener("click", e => { const b = e.target.closest("[data-rate]"); if (b) setRating(Number(b.dataset.rate)); });
+document.getElementById("rvWriteBtn").addEventListener("click", () => {
+  const f = document.getElementById("rvForm");
+  f.hidden = false; document.getElementById("rvThanks").hidden = true;
+  document.querySelector(".rv-cta").hidden = true;
+  f.scrollIntoView({ behavior: "smooth", block: "center" });
+  setTimeout(() => document.querySelector("#rvRate [data-rate='5']").focus({ preventScroll: true }), 400);
+});
+document.getElementById("rvCancel").addEventListener("click", () => {
+  document.getElementById("rvForm").hidden = true; document.querySelector(".rv-cta").hidden = false;
+});
+document.getElementById("rvForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const v = id => document.getElementById(id).value.trim();
+  const err = msg => { document.getElementById("rvError").textContent = t(msg); };
+  if (!rvRating) return err("Please choose a star rating.");
+  if (!v("rvName")) { document.getElementById("rvName").focus(); return err("Please enter your name."); }
+  if (v("rvText").length < 10) { document.getElementById("rvText").focus(); return err("Please write a few words about your order (at least 10 characters)."); }
+  err("");
+  const btn = document.getElementById("rvSubmit"), label = btn.textContent;
+  btn.disabled = true; btn.textContent = t("Sending…");
+  try {
+    const res = await fetch("/api/reviews", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: v("rvName"), city: v("rvCity"), rating: rvRating, product: v("rvProduct") || null, text: v("rvText"), website: v("rvWebsite") }) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Could not send your review. Please try again.");
+    e.target.reset(); setRating(0);
+    e.target.hidden = true;
+    document.getElementById("rvThanks").hidden = false;
+    document.querySelector(".rv-cta").hidden = false;
+  } catch (ex) {
+    document.getElementById("rvError").textContent = ex.message === "Failed to fetch" ? t("Could not send your review. Please try again.") : t(ex.message);
+  } finally { btn.disabled = false; btn.textContent = label; }
 });
 
 /* ---------- Structured data for Google (products with prices) ---------- */
@@ -367,6 +573,7 @@ function openProduct(id) {
     ? `⚡ ${t("Order now, receive your <b>digital file within 48 hours</b>")}`
     : `🚚 ${t("Order today, arrives")} <b dir="ltr">${d1} – ${d2}</b>${" · " + t("Details confirmed on WhatsApp")}`;
   show("modal"); show("overlay");
+  document.getElementById("modal").scrollTop = 0;
   history.replaceState(null, "", "#product-" + id);   // shareable link to this product
 }
 function addDays(n) {
@@ -619,7 +826,19 @@ function closeAll() {
   ["modal", "drawer", "overlay"].forEach(id => document.getElementById(id).classList.remove("show"));
   if (location.hash.startsWith("#product-")) history.replaceState(null, "", location.pathname + location.search);
 }
-function toggleMenu() { document.getElementById("nav").classList.toggle("open"); }
+function toggleMenu(force) {
+  const open = document.getElementById("nav").classList.toggle("open", force);
+  document.body.classList.toggle("menu-open", open);
+  document.querySelector(".menu-btn").setAttribute("aria-expanded", open);
+}
+// Phone menu: close it when a link is tapped or when tapping outside it.
+document.getElementById("nav").addEventListener("click", e => { if (e.target.closest("a")) toggleMenu(false); });
+document.addEventListener("click", e => {
+  if (document.body.classList.contains("menu-open") && !e.target.closest("#nav, .menu-btn")) toggleMenu(false);
+});
+// Header height, so the sticky shop filters sit right under the header.
+const setHeaderH = () => document.documentElement.style.setProperty("--hdr", document.querySelector(".header").offsetHeight + "px");
+addEventListener("resize", setHeaderH); setHeaderH();
 /* ---------- Custom idea → WhatsApp ---------- */
 document.getElementById("ideaForm").addEventListener("submit", e => {
   e.preventDefault();
@@ -629,7 +848,7 @@ document.getElementById("ideaForm").addEventListener("submit", e => {
   const date = v("ideaDate") ? new Date(v("ideaDate") + "T00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
   const msg = ["Assalam o Alaikum Creative Creations! I'd like a custom order.", "",
     v("ideaName") ? `Name: ${v("ideaName")}` : null, `Occasion: ${v("ideaOccasion")}`, `Idea: ${idea}`,
-    v("ideaBudget") ? `Budget: ${v("ideaBudget")}` : null, date ? `Needed by: ${date}` : null, "",
+    date ? `Needed by: ${date}` : null, "",
     "Please share your suggestions and a price estimate."].filter(x => x !== null).join("\n");
   window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
 });
@@ -639,10 +858,10 @@ function toast(msg) {
   t.textContent = msg; t.classList.add("show");
   clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("show"), 2800);
 }
-function setFilter(f) {
+function setFilter(f, render = true) {
   state.filter = f;
   document.querySelectorAll("#filters .chip").forEach(c => c.classList.toggle("active", c.dataset.filter === f));
-  renderGrid();
+  if (render) renderGrid();
 }
 let io;
 function observeReveal() {
@@ -653,11 +872,13 @@ function observeReveal() {
 /* ---------- Init ---------- */
 document.querySelectorAll("[data-filter]").forEach(el => el.addEventListener("click", () => {
   setFilter(el.dataset.filter);
-  document.getElementById("nav").classList.remove("open");
+  // Switching category while scrolled down the grid: jump back to the top of the products.
+  const shop = document.getElementById("shop");
+  if (el.closest("#filters") && shop.getBoundingClientRect().top < -50) shop.scrollIntoView({ behavior: "smooth" });
 }));
 document.getElementById("searchInput").addEventListener("input", e => { state.search = e.target.value; renderGrid(); });
 document.getElementById("sortSelect").addEventListener("change", e => { state.sort = e.target.value; renderGrid(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeAll(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closeAll(); toggleMenu(false); } });
 document.querySelectorAll(".section-head, .step, .review, .cat, .story-text").forEach(el => el.classList.add("reveal"));
 // Load the admin panel's changes (prices, photos, new products), then draw the shop.
 async function loadCatalog() {
@@ -670,7 +891,7 @@ async function loadCatalog() {
 }
 observeReveal();
 loadCatalog().then(() => {
-  applyLang(); productSchema();
+  applyLang(); productSchema(); loadReviews();
   document.getElementById("productGrid").removeAttribute("aria-busy");
   // Open a product from a shared link such as creativecreations.site/#product-5
   const m = location.hash.match(/^#product-(\d+)$/);

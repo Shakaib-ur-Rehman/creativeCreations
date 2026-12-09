@@ -108,3 +108,68 @@ body.admin { background: #f6f1e7; min-height: 100vh; }
 .ad-pill.sale { background: #b4533c; color: #fff; margin-left: .3rem; }
 .ad-off { position: absolute; top: 8px; left: 8px; z-index: 1; background: #b4533c; color: #fff; font-size: .75rem; font-weight: 600; padding: .15rem .55rem; border-radius: 50px; }
 @media (max-width: 600px) { .ed-three { grid-template-columns: 1fr; gap: 0; } }
+
+/* ============ Admin on phones ============ */
+@media (max-width: 600px) {
+  .ad-head { gap: .6rem; }
+  .ad-head .logo-mark { display: grid; width: 36px; height: 36px; font-size: .9rem; }
+  .ad-head-actions { gap: .9rem; }
+  .ad-link { font-size: .82rem; }
+  .ad-main { padding: 1.2rem 4% 5rem; }
+  .ad-toolbar { margin-bottom: 1rem; }
+  .ad-toolbar h1 { font-size: 1.9rem; }
+  .ad-tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ad-tools input { grid-column: 1 / -1; }
+  .ad-tools input, .ad-tools select, .admin .field input, .admin .field select, .admin .field textarea { font-size: 16px; }   /* stops iPhone zooming in */
+  .ad-tools .btn { padding: .7rem 1rem; }
+  /* Two products per row */
+  .ad-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+  .ad-thumb { aspect-ratio: 1; font-size: 2.2rem; }
+  .ad-info { padding: .6rem .7rem .7rem; gap: .25rem; }
+  .ad-info h3 { font-size: .98rem; line-height: 1.2; }
+  .ad-meta { flex-wrap: wrap; gap: .1rem .4rem; font-size: .75rem; }
+  .ad-meta b { font-size: .88rem; }
+  .ad-pill { font-size: .62rem; padding: .1rem .45rem; }
+  .ad-pill.sale { margin-left: 0; }
+  .ad-actions { gap: .35rem; }
+  .ad-actions button { padding: .5rem .3rem; font-size: .8rem; }
+  /* Editor fills the screen */
+  .ed-head { padding-top: .9rem; padding-bottom: .9rem; }
+  .ed-head h2 { font-size: 1.5rem; }
+  .ed-photos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+  .ed-foot { padding-bottom: calc(1rem + env(safe-area-inset-bottom)); flex-wrap: wrap; }
+  .ed-foot .btn { padding: .75rem 1.2rem; }
+  .ed-delete { order: 5; width: 100%; text-align: center; padding-top: .3rem; }
+  .ed-spacer { display: none; }
+  .ed-foot .btn { flex: 1; }
+}
+
+/* ============ Tabs & reviews ============ */
+.ad-tabs { display: flex; gap: .4rem; padding: 1rem 5% 0; max-width: 1300px; margin: 0 auto; }
+.ad-tabs button { padding: .6rem 1.3rem; border-radius: 50px; border: 1px solid var(--line); background: #fff; font: inherit; font-size: .92rem; cursor: pointer; display: inline-flex; align-items: center; gap: .45rem; }
+.ad-tabs button.on { background: var(--emerald); color: var(--ivory); border-color: var(--emerald); }
+.ad-badge { background: #b4533c; color: #fff; font-size: .72rem; font-weight: 600; min-width: 20px; height: 20px; padding: 0 .4rem; border-radius: 50px; display: inline-grid; place-items: center; }
+.ad-note { background: #fff; border: 1px dashed var(--line); border-radius: 12px; padding: .8rem 1rem; font-size: .88rem; color: var(--muted); margin-bottom: 1.2rem; }
+.ad-note b { color: var(--ink); font-weight: 500; }
+.rv-add { width: 100%; max-width: 760px; margin-bottom: 1.4rem; padding: 1.6rem; }
+.rv-add h2 { font-size: 1.6rem; color: var(--emerald); font-weight: 500; margin-bottom: 1rem; }
+.admin .field input[type=text], .admin .field input[type=date], .admin .field textarea { width: 100%; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: #fff; font: inherit; outline: none; }
+.rv-add-foot { display: flex; justify-content: flex-end; gap: .6rem; }
+.rv-add-foot .btn { padding: .75rem 1.5rem; }
+.rv-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; }
+.rv-item { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 1.1rem 1.2rem; display: flex; flex-direction: column; gap: .55rem; }
+.rv-item.pending { border-color: #e7c58a; box-shadow: 0 0 0 3px rgba(231, 197, 138, .25); }
+.rv-item.hidden { opacity: .6; }
+.rv-item-head { display: flex; justify-content: space-between; align-items: center; }
+.rv-item-stars { color: var(--gold); letter-spacing: .1em; }
+.rv-item-text { font-family: var(--serif); font-style: italic; font-size: 1.08rem; line-height: 1.45; overflow-wrap: anywhere; }
+.rv-item-meta { font-size: .8rem; color: var(--muted); }
+.rv-item-meta b { color: var(--ink); font-weight: 500; }
+.ad-pill.wait { background: #fbefd9; color: #8a5a10; }
+.ad-actions .ad-del { color: #b3261e; }
+@media (max-width: 600px) {
+  .ad-tabs { padding: .8rem 4% 0; }
+  .ad-tabs button { flex: 1; justify-content: center; }
+  .rv-list { grid-template-columns: minmax(0, 1fr); }
+  .rv-add { padding: 1.2rem; }
+}

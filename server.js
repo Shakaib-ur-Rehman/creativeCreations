@@ -27,6 +27,7 @@ const API = {
   "/api/catalog": () => import("./api/catalog.js"),
   "/api/upload": () => import("./api/upload.js"),
   "/api/login": () => import("./api/login.js"),
+  "/api/reviews": () => import("./api/reviews.js"),
 };
 
 async function runApi(load, req, res) {

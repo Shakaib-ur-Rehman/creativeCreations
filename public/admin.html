@@ -26,13 +26,19 @@
 <main class="ad-login" id="loginView">
   <form class="ad-card" id="loginForm">
     <h1>Admin login</h1>
-    <p class="ad-muted">Manage product photos, prices and descriptions.</p>
+    <p class="ad-muted">Manage products, prices, photos and customer reviews.</p>
     <div class="field"><label class="lbl" for="password">Password</label>
       <input type="password" id="password" autocomplete="current-password" required></div>
     <p class="ad-error" id="loginError" role="alert"></p>
     <button class="btn btn-dark full" type="submit">Log in</button>
   </form>
 </main>
+
+<!-- Tabs -->
+<nav class="ad-tabs" id="tabs" hidden aria-label="Admin sections">
+  <button type="button" class="on" data-tab="listView">Products</button>
+  <button type="button" data-tab="reviewsView">Reviews <span class="ad-badge" id="pendingBadge" hidden></span></button>
+</nav>
 
 <!-- Product list -->
 <main class="ad-main" id="listView" hidden>
@@ -51,6 +57,42 @@
     </div>
   </div>
   <div class="ad-grid" id="grid"></div>
+</main>
+
+<!-- Reviews -->
+<main class="ad-main" id="reviewsView" hidden>
+  <div class="ad-toolbar">
+    <div>
+      <h1>Reviews</h1>
+      <p class="ad-muted" id="rvCountLine"></p>
+    </div>
+    <div class="ad-tools">
+      <select id="rvFilter" aria-label="Show reviews">
+        <option value="all">All reviews</option>
+        <option value="pending">Waiting for approval</option>
+        <option value="approved">On the shop</option>
+        <option value="hidden">Hidden</option>
+      </select>
+      <button type="button" class="btn btn-gold" id="rvAddBtn">+ Add review</button>
+    </div>
+  </div>
+  <p class="ad-note">Reviews customers write on the shop arrive here as <b>Waiting for approval</b>. Press <b>Approve</b> to show one on the shop. Use <b>+ Add review</b> for reviews customers sent you on WhatsApp or Instagram.</p>
+  <form class="ad-card rv-add" id="rvAddForm" hidden novalidate>
+    <h2>Add a review</h2>
+    <div class="ed-two">
+      <div class="field"><label class="lbl" for="raName">Customer name</label><input type="text" id="raName" maxlength="40" required></div>
+      <div class="field"><label class="lbl" for="raCity">City <small>Optional</small></label><input type="text" id="raCity" maxlength="40"></div>
+    </div>
+    <div class="ed-three">
+      <div class="field"><label class="lbl" for="raRating">Stars</label><select id="raRating"><option value="5">★★★★★ 5</option><option value="4">★★★★ 4</option><option value="3">★★★ 3</option><option value="2">★★ 2</option><option value="1">★ 1</option></select></div>
+      <div class="field"><label class="lbl" for="raProduct">Product <small>Optional</small></label><select id="raProduct"><option value="">None</option></select></div>
+      <div class="field"><label class="lbl" for="raDate">Date</label><input type="date" id="raDate"></div>
+    </div>
+    <div class="field"><label class="lbl" for="raText">Review</label><textarea id="raText" rows="3" maxlength="600" required></textarea></div>
+    <p class="ad-error" id="raError" role="alert"></p>
+    <div class="rv-add-foot"><button type="button" class="btn ad-btn-light" id="raCancel">Cancel</button><button type="submit" class="btn btn-dark" id="raSave">Add to shop</button></div>
+  </form>
+  <div class="rv-list" id="rvList"></div>
 </main>
 
 <!-- Editor -->
