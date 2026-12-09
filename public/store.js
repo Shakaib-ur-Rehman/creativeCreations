@@ -41,7 +41,7 @@ const UR = {
   "Family name / dedication": "خاندان کا نام / انتساب", "Background": "پس منظر", "Size": "سائز", "Recipient's name": "وصول کنندہ کا نام",
   "Metal for jewellery": "زیور کی دھات", "Gift message": "تحفے کا پیغام", "Your design": "آپ کا ڈیزائن", "Photo": "تصویر",
   "Order now, receive your <b>digital file within 48 hours</b>": "ابھی آرڈر کریں، <b>48 گھنٹوں میں ڈیجیٹل فائل</b> حاصل کریں",
-  "Order today, arrives": "آج آرڈر کریں، پہنچے گا", "Free proof on WhatsApp": "واٹس ایپ پر مفت پروف", "Please describe your idea first.": "پہلے اپنا آئیڈیا لکھیں۔",
+"Free proof on WhatsApp": "واٹس ایپ پر مفت پروف", "Please describe your idea first.": "پہلے اپنا آئیڈیا لکھیں۔",
   "Delivery charges": "ڈیلیوری چارجز", "all over Pakistan": "پورے پاکستان میں",
   "Your bag is empty": "آپ کا بیگ خالی ہے", "Find something made just for you.": "اپنے لیے کچھ خاص تلاش کریں۔",
   "Remove": "ہٹائیں", "Qty": "تعداد", "Gift note": "گفٹ نوٹ", "added to your bag": "بیگ میں شامل ہو گیا",
@@ -568,17 +568,13 @@ function openProduct(id) {
     ? t("✦ Handmade to your choices. We confirm the design on WhatsApp.") : t("✦ Live preview: your piece is handmade to match");
   buildForm();
   updatePreview();
-  const d1 = addDays(5), d2 = addDays(7);
-  document.getElementById("delivery").innerHTML = current.def.format === "Digital PDF"
-    ? `⚡ ${t("Order now, receive your <b>digital file within 48 hours</b>")}`
-    : `🚚 ${t("Order today, arrives")} <b dir="ltr">${d1} – ${d2}</b>${" · " + t("Details confirmed on WhatsApp")}`;
+  // Only digital products show a delivery note (the file arrives on WhatsApp within 48 hours).
+  const digital = current.def.format === "Digital PDF", box = document.getElementById("delivery");
+  box.hidden = !digital;
+  box.innerHTML = digital ? `⚡ ${t("Order now, receive your <b>digital file within 48 hours</b>")}` : "";
   show("modal"); show("overlay");
   document.getElementById("modal").scrollTop = 0;
   history.replaceState(null, "", "#product-" + id);   // shareable link to this product
-}
-function addDays(n) {
-  const d = new Date(); d.setDate(d.getDate() + n);
-  return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
 }
 
 function field(label, html, hint = "") { return `<div class="field"><label class="lbl">${t(label)}${hint ? `<small>${t(hint)}</small>` : ""}</label>${html}</div>`; }
@@ -793,9 +789,13 @@ function reviewOrder(d) {
     "Assalam-o-Alaikum! I'd like to place an order with Creative Creations.",
     `Order #${id}`, "",
     ...cart.flatMap((it, i) => {
-      const p = PRODUCTS.find(x => x.id === it.id);
-      return [`${i + 1}. ${p.name} x${it.qty}: ${fmt(it.price * it.qty)}`, `   ${summary(p, it.config)}`,
-        ...extra(it.config).map(x => "   " + x), ...(it.gift ? ["   + Handwritten gift note"] : [])];
+      const p = PRODUCTS.find(x => x.id === it.id), opts = summary(p, it.config);
+      // WhatsApp can't attach pictures from a website, so each item carries a link to its photo
+      // (WhatsApp shows a preview of it), or to the product page when there is no photo yet.
+      const pic = photos(p)[0];
+      const link = pic ? `   Photo: ${new URL(pic, location.origin).href}` : `   Link: ${location.origin}/#product-${p.id}`;
+      return [`${i + 1}. ${p.name} x${it.qty}: ${fmt(it.price * it.qty)}`, ...(opts ? [`   ${opts}`] : []),
+        ...extra(it.config).map(x => "   " + x), ...(it.gift ? ["   + Handwritten gift note"] : []), link];
     }), "",
     `Subtotal: ${fmt(sub)}`, `Delivery: ${fmt(ship)}`, `Total: ${fmt(total)}`, "",
     `Name: ${d.name}`, `Phone: ${d.phone}`, `City: ${d.city}`, `Address: ${d.address}`, `Payment: ${d.payment}`,
